@@ -112,6 +112,46 @@ class GraphGuidedTestGeneratorTest {
     }
 
     @Test
+    void shouldSupportNamedPathParametersAndKeepEndpointTestIdsUnique() {
+        GraphNode alternateEndpoint = node(
+                "GET:/api/customer-accounts/{accountId}",
+                NodeType.ENDPOINT,
+                "Get customer account"
+        );
+
+        addRelationship(
+                alternateEndpoint,
+                node("account-203", NodeType.RESOURCE, "Alice Account"),
+                RelationshipType.ACCESSES
+        );
+        addRelationship(
+                alternateEndpoint,
+                node("account-204", NodeType.RESOURCE, "Bob Account"),
+                RelationshipType.ACCESSES
+        );
+
+        List<SecurityTestCase> tests = generator.generateTests(graph);
+
+        List<SecurityTestCase> aliceCrossAccountTests = tests.stream()
+                .filter(test -> test.testType().equals("BOLA"))
+                .filter(test -> test.identity().equals("alice"))
+                .filter(test -> test.targetResource().equals("account-204"))
+                .toList();
+
+        assertEquals(2, aliceCrossAccountTests.size());
+        assertTrue(aliceCrossAccountTests.stream().anyMatch(test ->
+                test.endpoint().equals("/api/customer-accounts/204")
+        ));
+        assertEquals(
+                2,
+                aliceCrossAccountTests.stream()
+                        .map(SecurityTestCase::testId)
+                        .distinct()
+                        .count()
+        );
+    }
+
+    @Test
     void shouldNotGenerateTestsForAdmin() {
 
         List<SecurityTestCase> tests = generator.generateTests(graph);
