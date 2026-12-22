@@ -178,7 +178,7 @@ Content type: `application/json`
 
 Request body: the same `SecurityGraphDefinition` structure as section 4.3.
 
-Successful response: `200 OK`, a JSON array of `SecurityTestCase` objects. The generator uses the supplied identity-role, ownership, endpoint-access and endpoint-role relationships to produce applicable BOLA and BFLA test cases. The current generator expects the customer role name `CUSTOMER` for BOLA cross-ownership testing; other role names can still be used for BFLA policy requirements.
+Successful response: `200 OK`, a JSON array of `SecurityTestCase` objects. The generator uses the supplied identity-role, ownership, endpoint-access and endpoint-role relationships to produce applicable BOLA and BFLA test cases. BOLA generation applies to any identity with at least one `OWNS` relationship; it does not require a benchmark-specific role name. BFLA generation uses the endpoint's `REQUIRES_ROLE` relationships.
 
 ### 4.5 Generate security test cases
 
