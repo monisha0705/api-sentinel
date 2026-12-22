@@ -253,7 +253,11 @@ public class GraphGuidedTestGenerator {
     }
 
     private String resourceId(GraphNode resource) {
-        return resource.id().replace("account-", "");
+        String resourceId = resource.id();
+        int separator = resourceId.indexOf('-');
+        return separator >= 0 && separator < resourceId.length() - 1
+                ? resourceId.substring(separator + 1)
+                : resourceId;
     }
 
     private boolean hasRole(
