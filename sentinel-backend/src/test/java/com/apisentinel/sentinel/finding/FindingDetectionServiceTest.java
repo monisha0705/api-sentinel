@@ -56,6 +56,29 @@ class FindingDetectionServiceTest {
     }
 
     @Test
+    void shouldDetectBolaForAnySuccessfulTwoHundredStatus() {
+        SecurityTestCase testCase = createTestCase(
+                "BOLA-alice-account-202", "BOLA"
+        );
+
+        for (int status : List.of(201, 204, 206)) {
+            TestExecutionResult result = createResult(
+                    "BOLA-alice-account-202", 404, status
+            );
+
+            List<SecurityFinding> findings =
+                    detectionService.detectFindings(
+                            List.of(testCase),
+                            List.of(result)
+                    );
+
+            assertEquals(1, findings.size(),
+                    "Expected HTTP " + status + " to be treated as successful access");
+            assertEquals(status, findings.get(0).actualStatus());
+        }
+    }
+
+    @Test
     void shouldNotDetectFindingWhenAccessIsDenied() {
 
         SecurityTestCase testCase = createTestCase(
