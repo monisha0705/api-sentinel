@@ -41,11 +41,12 @@ public class GraphGuidedTestGenerator {
 
         for (GraphNode identity : nodes) {
 
-            if (identity.type() != NodeType.IDENTITY
-                    || !hasRole(graph, identity, "CUSTOMER")) {
+            if (identity.type() != NodeType.IDENTITY) {
                 continue;
             }
 
+            // BOLA is relevant to any identity that owns resources; it must
+            // not depend on a benchmark-specific CUSTOMER role name.
             Set<String> ownedResources =
                     graph.getOutgoingRelationships(identity)
                             .stream()
@@ -53,6 +54,10 @@ public class GraphGuidedTestGenerator {
                                     edge.relationship() == RelationshipType.OWNS)
                             .map(edge -> graph.getTarget(edge).id())
                             .collect(Collectors.toSet());
+
+            if (ownedResources.isEmpty()) {
+                continue;
+            }
 
             for (GraphNode resource : nodes) {
 
