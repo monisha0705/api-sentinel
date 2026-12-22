@@ -3,6 +3,7 @@ package com.apisentinel.sentinel.research;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Arrays;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -51,6 +52,6 @@ class ResearchMetricsServiceTest {
         assertThrows(IllegalArgumentException.class,
                 () -> service.evaluate(List.of(), List.of()));
         assertThrows(IllegalArgumentException.class,
-                () -> service.evaluate(List.of(true, null), List.of(true, false)));
+                () -> service.evaluate(Arrays.asList(true, null), List.of(true, false)));
     }
 }
