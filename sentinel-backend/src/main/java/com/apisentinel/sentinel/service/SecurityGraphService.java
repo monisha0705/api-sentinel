@@ -11,6 +11,11 @@ import com.apisentinel.sentinel.graph.SecurityGraph;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Locale;
+
+import com.apisentinel.sentinel.dto.SecurityGraphDefinition;
 
 @Service
 public class SecurityGraphService {
@@ -204,6 +209,97 @@ public class SecurityGraphService {
         }
 
         return graph;
+    }
+
+    /**
+     * Builds a graph from an explicit security model. Unlike the benchmark
+     * builder, this method does not assume Alice/Bob/Admin or account/payment
+     * naming conventions. The caller supplies identities, roles, ownership,
+     * endpoint-resource access, and endpoint role requirements.
+     */
+    public SecurityGraph buildGraph(SecurityGraphDefinition definition) {
+        if (definition == null) {
+            throw new IllegalArgumentException("Security graph definition is required");
+        }
+
+        SecurityGraph graph = new SecurityGraph();
+        Map<String, GraphNode> identities = new LinkedHashMap<>();
+        Map<String, GraphNode> roles = new LinkedHashMap<>();
+        Map<String, GraphNode> resources = new LinkedHashMap<>();
+        Map<String, GraphNode> endpointsById = new LinkedHashMap<>();
+
+        for (var item : safe(definition.identities())) {
+            addUnique(graph, identities,
+                    node(item.id(), NodeType.IDENTITY, item.name(), item.description()), "identity");
+        }
+        for (var item : safe(definition.roles())) {
+            addUnique(graph, roles,
+                    node(item.id(), NodeType.ROLE, item.name(), item.description()), "role");
+        }
+        for (var item : safe(definition.resources())) {
+            addUnique(graph, resources,
+                    node(item.id(), NodeType.RESOURCE, item.name(), item.description()), "resource");
+        }
+        for (var endpoint : safe(definition.endpoints())) {
+            if (endpoint == null || isBlank(endpoint.path()) || isBlank(endpoint.method())) {
+                throw new IllegalArgumentException("Every endpoint requires a path and HTTP method");
+            }
+            String method = endpoint.method().toUpperCase(Locale.ROOT);
+            String id = method + ":" + endpoint.path();
+            GraphNode value = node(id, NodeType.ENDPOINT,
+                    method + " " + endpoint.path(), endpoint.summary());
+            if (endpointsById.putIfAbsent(id, value) != null) {
+                throw new IllegalArgumentException("Duplicate endpoint: " + id);
+            }
+            graph.addNode(value);
+        }
+
+        for (var assignment : safe(definition.identityRoles())) {
+            connect(graph, require(identities, assignment.identityId(), "identity"),
+                    require(roles, assignment.roleId(), "role"), RelationshipType.HAS_ROLE);
+        }
+        for (var ownership : safe(definition.ownerships())) {
+            connect(graph, require(identities, ownership.identityId(), "identity"),
+                    require(resources, ownership.resourceId(), "resource"), RelationshipType.OWNS);
+        }
+        for (var access : safe(definition.endpointAccesses())) {
+            connect(graph, require(endpointsById, access.endpointId(), "endpoint"),
+                    require(resources, access.resourceId(), "resource"), RelationshipType.ACCESSES);
+        }
+        for (var requirement : safe(definition.endpointRoleRequirements())) {
+            connect(graph, require(endpointsById, requirement.endpointId(), "endpoint"),
+                    require(roles, requirement.roleId(), "role"), RelationshipType.REQUIRES_ROLE);
+        }
+        return graph;
+    }
+
+    private static <T> List<T> safe(List<T> values) {
+        return values == null ? List.of() : values;
+    }
+
+    private static boolean isBlank(String value) {
+        return value == null || value.isBlank();
+    }
+
+    private static void addUnique(
+            SecurityGraph graph, Map<String, GraphNode> index,
+            GraphNode value, String kind) {
+        if (isBlank(value.id()) || isBlank(value.name())) {
+            throw new IllegalArgumentException("Every " + kind + " requires an ID and name");
+        }
+        if (index.putIfAbsent(value.id(), value) != null) {
+            throw new IllegalArgumentException("Duplicate " + kind + " ID: " + value.id());
+        }
+        graph.addNode(value);
+    }
+
+    private static GraphNode require(
+            Map<String, GraphNode> index, String id, String kind) {
+        GraphNode value = index.get(id);
+        if (value == null) {
+            throw new IllegalArgumentException("Unknown " + kind + " reference: " + id);
+        }
+        return value;
     }
 
     private GraphNode node(
