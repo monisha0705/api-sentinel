@@ -540,12 +540,15 @@ The following scanner endpoints are implemented in the current backend.
 |---|---|---|
 | POST | `/api/v1/specifications/upload` | Upload and parse an OpenAPI document |
 | POST | `/api/v1/graph/build` | Build and return the benchmark security graph |
-| POST | `/api/v1/tests/generate` | Generate security test cases |
+| POST | `/api/v1/graph/build/configurable` | Build a graph from caller-supplied identities, roles, resources, ownership and endpoint policies |
+| POST | `/api/v1/tests/generate` | Generate benchmark security test cases |
+| POST | `/api/v1/tests/generate/configurable` | Generate BOLA/BFLA cases from an explicit security graph model |
 | POST | `/api/v1/tests/execute` | Execute supplied test cases |
 | POST | `/api/v1/tests/execute/stateful` | Execute the stateful payment approval scenario |
 | POST | `/api/v1/findings/detect` | Detect and persist findings from execution results |
 | POST | `/api/v1/findings/detect/stateful` | Detect and persist a stateful business logic finding |
 | GET | `/api/v1/findings` | Retrieve persisted findings |
+| POST | `/api/v1/research/metrics` | Calculate confusion-matrix counts, precision, recall, F1 and accuracy from labelled experiment results |
 
 For request and response structures, see [API_CONTRACTS.md](API_CONTRACTS.md).
 
@@ -608,7 +611,7 @@ The proposed research evaluation compares three test generation strategies:
 2. `GRAPH_GUIDED`
 3. `HYBRID`
 
-The comparison should use equivalent benchmark scenarios, test identities, request budgets, and execution constraints.
+The comparison should use equivalent benchmark scenarios, test identities, request budgets, and execution constraints. A deterministic metrics endpoint is now available to calculate standard classification metrics from paired ground-truth and predicted labels. It does not create ground truth or run the experiment automatically.
 
 ### Evaluation metrics
 
@@ -663,10 +666,12 @@ The project currently has a working security testing foundation.
 | Finding persistence and retrieval | Implemented |
 | Sentinel Bank payment workflow | Implemented |
 | React frontend foundation | Implemented |
+| Explicit configurable identity, role, resource and endpoint policy graph input | Implemented API foundation |
 | Expanded workflow and policy modelling | Planned extension |
 | Advanced graph exploration and prioritization | Planned extension |
 | Complete comparison of RULE_BASED, GRAPH_GUIDED, and HYBRID | Planned research extension |
-| Research experiment orchestration | Planned extension |
+| Research metric calculation from labelled results | Implemented API foundation |
+| Research experiment orchestration and baseline strategy execution | Planned extension |
 | Automated research reporting | Planned extension |
 | Production deployment and hardening | Planned extension |
 
