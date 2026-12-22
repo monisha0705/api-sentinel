@@ -37,8 +37,9 @@ public class FindingDetectionService {
 
             // BOLA: Unauthorized access to another user's resource.
             if ("BOLA".equalsIgnoreCase(testCase.testType())
-                    && result.actualStatus() == 200
-                    && result.expectedStatus() == 404) {
+                    && result.expectedStatus() == 404
+                    && result.actualStatus() >= 200
+                    && result.actualStatus() < 300) {
 
                 findings.add(new SecurityFinding(
                         "FINDING-" + testCase.testId(),
