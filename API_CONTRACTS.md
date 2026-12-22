@@ -104,7 +104,83 @@ Successful response: `200 OK`, a `SecurityGraphResponse`.
 
 The example identifiers, enum values and descriptions are illustrative. The response fields are `nodeCount`, `relationshipCount`, `nodes` and `relationships`. Each node contains `id`, `type`, `name` and `description`; each relationship contains `source`, `target`, `relationship` and `description`.
 
-### 4.3 Generate security test cases
+### 4.3 Build a configurable security graph
+
+**POST** `/api/v1/graph/build/configurable`
+
+Content type: `application/json`
+
+This endpoint accepts an explicit authorization model rather than applying the synthetic Alice/Bob/Admin benchmark assumptions.
+
+Example request:
+
+```json
+{
+  "identities": [
+    {"id": "user-a", "name": "User A", "description": "Reader"},
+    {"id": "user-b", "name": "User B", "description": "Reader"}
+  ],
+  "roles": [
+    {"id": "role-reader", "name": "CUSTOMER", "description": "Customer role"},
+    {"id": "role-admin", "name": "ADMIN", "description": "Administrator"}
+  ],
+  "resources": [
+    {"id": "document-1", "name": "Document 1", "description": "First document"},
+    {"id": "document-2", "name": "Document 2", "description": "Second document"}
+  ],
+  "identityRoles": [
+    {"identityId": "user-a", "roleId": "role-reader"},
+    {"identityId": "user-b", "roleId": "role-reader"}
+  ],
+  "ownerships": [
+    {"identityId": "user-a", "resourceId": "document-1"},
+    {"identityId": "user-b", "resourceId": "document-2"}
+  ],
+  "endpointAccesses": [
+    {"endpointId": "GET:/api/documents/{documentId}", "resourceId": "document-1"},
+    {"endpointId": "GET:/api/documents/{documentId}", "resourceId": "document-2"}
+  ],
+  "endpointRoleRequirements": [
+    {"endpointId": "DELETE:/api/documents/{documentId}", "roleId": "role-admin"}
+  ],
+  "endpoints": [
+    {
+      "path": "/api/documents/{documentId}",
+      "method": "GET",
+      "operationId": "getDocument",
+      "summary": "Get document",
+      "tags": ["documents"],
+      "parameterCount": 1,
+      "requestBodyRequired": false
+    },
+    {
+      "path": "/api/documents/{documentId}",
+      "method": "DELETE",
+      "operationId": "deleteDocument",
+      "summary": "Delete document",
+      "tags": ["documents"],
+      "parameterCount": 1,
+      "requestBodyRequired": false
+    }
+  ]
+}
+```
+
+The response uses the same `SecurityGraphResponse` structure as section 4.2. IDs referenced by ownership, access, and role-policy edges must exist in the corresponding lists. Unknown references and duplicate IDs are rejected.
+
+This endpoint models caller-supplied relationships; it does not infer ownership or role policies from OpenAPI alone. Credential configuration remains separate.
+
+### 4.4 Generate security test cases from a configurable graph
+
+**POST** `/api/v1/tests/generate/configurable`
+
+Content type: `application/json`
+
+Request body: the same `SecurityGraphDefinition` structure as section 4.3.
+
+Successful response: `200 OK`, a JSON array of `SecurityTestCase` objects. The generator uses the supplied identity-role, ownership, endpoint-access and endpoint-role relationships to produce applicable BOLA and BFLA test cases. The current generator expects the customer role name `CUSTOMER` for BOLA cross-ownership testing; other role names can still be used for BFLA policy requirements.
+
+### 4.5 Generate security test cases
 
 **POST** `/api/v1/tests/generate`
 
@@ -217,6 +293,25 @@ Successful response: `200 OK`, a JSON array of detected `SecurityFinding` object
 Request body: none.
 
 Successful response: `200 OK`, a JSON array of persisted `SecurityFindingEntity` objects.
+
+### 4.9 Calculate research evaluation metrics
+
+**POST** `/api/v1/research/metrics`
+
+Content type: `application/json`
+
+Request body contains paired Boolean labels. Each index represents the same ground-truth scenario and the corresponding scanner prediction.
+
+```json
+{
+  "groundTruth": [true, true, false, false, true],
+  "predictions": [true, false, false, true, true]
+}
+```
+
+Successful response includes true positives, false positives, true negatives, false negatives, precision, recall, F1 score and accuracy. Empty inputs, null labels and mismatched list lengths are rejected.
+
+This endpoint calculates metrics only. Ground-truth labels must be established independently through manually reviewed benchmark scenarios; the endpoint does not generate or validate ground truth.
 
 ## 5. Sentinel Bank benchmark API
 
