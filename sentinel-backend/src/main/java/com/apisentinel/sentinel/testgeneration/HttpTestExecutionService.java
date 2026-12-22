@@ -13,10 +13,16 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Base64;
+import java.util.Locale;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
 public class HttpTestExecutionService {
+
+    private static final Set<String> ALLOWED_METHODS = Set.of(
+            "GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"
+    );
 
     private final HttpClient httpClient;
     private final ObjectMapper objectMapper;
@@ -53,6 +59,16 @@ public class HttpTestExecutionService {
         }
 
         try {
+            String method = testCase.method() == null
+                    ? ""
+                    : testCase.method().toUpperCase(Locale.ROOT);
+
+            if (!ALLOWED_METHODS.contains(method)) {
+                throw new IllegalArgumentException(
+                        "Unsupported HTTP method for security testing: " + method
+                );
+            }
+
             String endpoint = testCase.endpoint();
 
             if (endpoint == null || !endpoint.startsWith("/")
@@ -87,7 +103,7 @@ public class HttpTestExecutionService {
 
             HttpResponse<String> response = sendRequest(
                     targetUsername,
-                    testCase.method(),
+                    method,
                     endpoint,
                     password,
                     testCase.requestBody()
