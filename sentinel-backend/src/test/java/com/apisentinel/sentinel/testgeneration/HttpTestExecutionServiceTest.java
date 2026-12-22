@@ -247,6 +247,25 @@ class HttpTestExecutionServiceTest {
 
 
     @Test
+    void shouldRejectUnsupportedHttpMethods() {
+        SecurityTestCase testCase = new SecurityTestCase(
+                "HTTP-TRACE-TEST",
+                "BOLA",
+                "alice",
+                "TRACE",
+                "/api/accounts/202",
+                "account-202",
+                "Unsupported method test",
+                200
+        );
+
+        assertThrows(
+                IllegalStateException.class,
+                () -> executionService.execute(testCase)
+        );
+    }
+
+    @Test
     void shouldRejectEndpointContainingQueryOrFragment() {
         SecurityTestCase testCase = createTestCase(
                 "alice", "/api/accounts/202?admin=true", 200
