@@ -2,6 +2,7 @@
 package com.apisentinel.sentinel.service;
 
 import com.apisentinel.sentinel.dto.EndpointSummary;
+import com.apisentinel.sentinel.dto.SecurityGraphDefinition;
 import com.apisentinel.sentinel.graph.*;
 import org.junit.jupiter.api.Test;
 
@@ -14,6 +15,74 @@ import static org.junit.jupiter.api.Assertions.*;
 class SecurityGraphServiceTest {
 
     private final SecurityGraphService service = new SecurityGraphService();
+
+    @Test
+    void shouldBuildGraphFromCustomIdentitiesResourcesAndPolicies() {
+        SecurityGraphDefinition definition = new SecurityGraphDefinition(
+                List.of(
+                        new SecurityGraphDefinition.Identity("user-a", "User A", "First test identity"),
+                        new SecurityGraphDefinition.Identity("user-b", "User B", "Second test identity")
+                ),
+                List.of(
+                        new SecurityGraphDefinition.Role("role-reader", "READER", "Read-only user"),
+                        new SecurityGraphDefinition.Role("role-owner", "OWNER", "Resource owner")
+                ),
+                List.of(
+                        new SecurityGraphDefinition.Resource("document-1", "Document 1", "Owned by A"),
+                        new SecurityGraphDefinition.Resource("document-2", "Document 2", "Owned by B")
+                ),
+                List.of(
+                        new SecurityGraphDefinition.IdentityRole("user-a", "role-reader"),
+                        new SecurityGraphDefinition.IdentityRole("user-b", "role-reader")
+                ),
+                List.of(
+                        new SecurityGraphDefinition.Ownership("user-a", "document-1"),
+                        new SecurityGraphDefinition.Ownership("user-b", "document-2")
+                ),
+                List.of(
+                        new SecurityGraphDefinition.EndpointAccess(
+                                "GET:/api/documents/{documentId}", "document-1"),
+                        new SecurityGraphDefinition.EndpointAccess(
+                                "GET:/api/documents/{documentId}", "document-2")
+                ),
+                List.of(
+                        new SecurityGraphDefinition.EndpointRoleRequirement(
+                                "DELETE:/api/documents/{documentId}", "role-owner")
+                ),
+                List.of(
+                        new EndpointSummary("/api/documents/{documentId}", "GET",
+                                "getDocument", "Get document", List.of("documents"), 1, false),
+                        new EndpointSummary("/api/documents/{documentId}", "DELETE",
+                                "deleteDocument", "Delete document", List.of("documents"), 1, false)
+                )
+        );
+
+        SecurityGraph graph = service.buildGraph(definition);
+
+        assertTrue(graph.getNodes().stream().anyMatch(n -> n.id().equals("user-a")));
+        assertTrue(graph.getNodes().stream().anyMatch(n -> n.id().equals("document-2")));
+        assertTrue(graph.getRelationships().stream().anyMatch(e ->
+                e.relationship() == RelationshipType.OWNS
+                        && graph.getSource(e).id().equals("user-a")
+                        && graph.getTarget(e).id().equals("document-1")));
+        assertTrue(graph.getRelationships().stream().anyMatch(e ->
+                e.relationship() == RelationshipType.REQUIRES_ROLE
+                        && graph.getTarget(e).id().equals("role-owner")));
+    }
+
+    @Test
+    void shouldRejectUnknownReferencesInCustomGraph() {
+        SecurityGraphDefinition definition = new SecurityGraphDefinition(
+                List.of(new SecurityGraphDefinition.Identity("user-a", "User A", "")),
+                List.of(),
+                List.of(),
+                List.of(new SecurityGraphDefinition.IdentityRole("user-a", "missing-role")),
+                List.of(), List.of(), List.of(), List.of()
+        );
+
+        assertThrows(IllegalArgumentException.class,
+                () -> service.buildGraph(definition));
+    }
 
     @Test
     void shouldAddPaymentWorkflowStatesAndTransitions() {
