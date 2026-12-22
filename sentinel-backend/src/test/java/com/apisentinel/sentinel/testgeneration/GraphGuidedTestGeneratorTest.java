@@ -249,6 +249,44 @@ class GraphGuidedTestGeneratorTest {
         ));
     }
 
+    @Test
+    void shouldGenerateBolaForCustomRoleNamesWithoutCustomerAssumption() {
+        SecurityGraph custom = new SecurityGraph();
+        GraphNode editorRole = node("role-editor", NodeType.ROLE, "EDITOR");
+        GraphNode userA = node("user-a", NodeType.IDENTITY, "User A");
+        GraphNode userB = node("user-b", NodeType.IDENTITY, "User B");
+        GraphNode docA = node("doc-a", NodeType.RESOURCE, "Document A");
+        GraphNode docB = node("doc-b", NodeType.RESOURCE, "Document B");
+        GraphNode endpoint = node(
+                "GET:/api/documents/{documentId}",
+                NodeType.ENDPOINT,
+                "Get document"
+        );
+
+        custom.addRelationship(userA, editorRole,
+                new GraphEdge(RelationshipType.HAS_ROLE, ""));
+        custom.addRelationship(userB, editorRole,
+                new GraphEdge(RelationshipType.HAS_ROLE, ""));
+        custom.addRelationship(userA, docA,
+                new GraphEdge(RelationshipType.OWNS, ""));
+        custom.addRelationship(userB, docB,
+                new GraphEdge(RelationshipType.OWNS, ""));
+        custom.addRelationship(endpoint, docA,
+                new GraphEdge(RelationshipType.ACCESSES, ""));
+        custom.addRelationship(endpoint, docB,
+                new GraphEdge(RelationshipType.ACCESSES, ""));
+
+        List<SecurityTestCase> tests = generator.generateTests(custom);
+
+        assertEquals(2, tests.stream()
+                .filter(test -> test.testType().equals("BOLA"))
+                .count());
+        assertTrue(tests.stream().anyMatch(test ->
+                test.identity().equals("user-a")
+                        && test.targetResource().equals("doc-b")
+                        && test.endpoint().equals("/api/documents/b")));
+    }
+
     private GraphNode node(
             String id,
             NodeType type,
