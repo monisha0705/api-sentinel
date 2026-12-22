@@ -60,23 +60,24 @@ It is responsible for processing API specifications, constructing security model
 
 - OpenAPI specification upload and parsing.
 - API endpoint and operation processing.
-- Security graph construction.
-- Rule-based security test generation.
+- Benchmark security graph construction.
+- Configurable security graph construction from explicit identity, role, resource, ownership, endpoint-access and role-requirement definitions.
+- Rule-based security test generation from benchmark or caller-supplied graph models.
 - HTTP request execution.
 - Stateful test execution.
 - Response and observable state validation.
 - Security finding detection.
 - Finding persistence and retrieval.
+- Deterministic research metric calculation (confusion matrix, precision, recall, F1 and accuracy) from independently labelled results.
 
 **Planned extensions:**
 
 - Complete project and target management.
-- Configurable identity and role management.
-- Persistent ownership and authorization policy configuration.
+- Persistent identity, role, ownership and authorization policy management (the current configurable graph is request-supplied and not yet persisted).
 - General-purpose workflow modelling.
 - Advanced graph-guided test exploration and prioritization.
-- Reproducible experiment orchestration.
-- Automated research reporting and export.
+- Automated execution of comparable RULE_BASED, GRAPH_GUIDED and HYBRID experiments.
+- Persisted ground-truth benchmark management and research reporting/export.
 
 ### 3.2 Sentinel Bank — Benchmark Application
 
