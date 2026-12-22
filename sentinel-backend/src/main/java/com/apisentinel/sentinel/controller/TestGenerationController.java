@@ -2,6 +2,7 @@
 package com.apisentinel.sentinel.controller;
 
 import com.apisentinel.sentinel.dto.EndpointSummary;
+import com.apisentinel.sentinel.dto.SecurityGraphDefinition;
 import com.apisentinel.sentinel.graph.SecurityGraph;
 import com.apisentinel.sentinel.service.SecurityGraphService;
 import com.apisentinel.sentinel.testgeneration.GraphGuidedTestGenerator;
@@ -40,6 +41,18 @@ public class TestGenerationController {
 
         SecurityGraph graph = graphService.buildBenchmarkGraph(endpoints);
 
+        return testGenerator.generateTests(graph);
+    }
+
+    /**
+     * Generate BOLA/BFLA tests from a caller-supplied security graph model.
+     * The target API still requires separately configured credentials and
+     * explicit authorization before execution.
+     */
+    @PostMapping("/generate/configurable")
+    public List<SecurityTestCase> generateConfigurableTests(
+            @RequestBody SecurityGraphDefinition definition) {
+        SecurityGraph graph = graphService.buildGraph(definition);
         return testGenerator.generateTests(graph);
     }
 
