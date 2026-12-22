@@ -80,15 +80,30 @@ public class GraphGuidedTestGenerator {
 
                     String path = extractPath(endpoint);
 
-                    if (!path.contains("{id}")) {
+                    java.util.regex.Matcher parameterMatcher =
+                            java.util.regex.Pattern
+                                    .compile("\\{[^/{}]+\\}")
+                                    .matcher(path);
+
+                    if (!parameterMatcher.find()) {
+                        continue;
+                    }
+
+                    String pathParameter = parameterMatcher.group();
+                    if (parameterMatcher.find()) {
+                        // A single resource identifier cannot safely populate
+                        // an endpoint containing multiple path parameters.
                         continue;
                     }
 
                     String endpointPath =
-                            path.replace("{id}", resourceId(resource));
+                            path.replace(pathParameter, resourceId(resource));
+                    String endpointKey = endpoint.id()
+                            .replaceAll("[^A-Za-z0-9]+", "-");
 
                     testCases.add(new SecurityTestCase(
-                            "BOLA-" + identity.id() + "-" + resource.id(),
+                            "BOLA-" + identity.id() + "-" + resource.id()
+                                    + "-" + endpointKey,
                             "BOLA",
                             identity.id(),
                             "GET",
