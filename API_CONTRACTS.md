@@ -208,7 +208,7 @@ Each test case contains:
 
 The first eight fields are also supported by a backward-compatible constructor that leaves the final three fields null.
 
-### 4.4 Execute generated test cases
+### 4.6 Execute generated test cases
 
 **POST** `/api/v1/tests/execute`
 
@@ -231,7 +231,7 @@ Each result contains:
 | `responseBody` | string |
 | `executedAt` | ISO-8601 timestamp |
 
-### 4.5 Execute the stateful payment authorization scenario
+### 4.7 Execute the stateful payment authorization scenario
 
 **POST** `/api/v1/tests/execute/stateful`
 
@@ -256,7 +256,7 @@ Response fields:
 
 The implemented scenario creates a payment, attempts an approval using the customer identity, then retrieves the payment to verify its state. The expected final state is `PENDING`.
 
-### 4.6 Detect findings from test execution
+### 4.8 Detect findings from test execution
 
 **POST** `/api/v1/findings/detect`
 
@@ -276,7 +276,7 @@ Request body:
 
 Successful response: `200 OK`, a JSON array of detected `SecurityFinding` objects. The controller persists the returned findings before responding.
 
-### 4.7 Detect findings from a stateful scenario
+### 4.9 Detect findings from a stateful scenario
 
 **POST** `/api/v1/findings/detect/stateful`
 
@@ -286,7 +286,7 @@ Request body: a `StatefulTestExecutionResult` object as described in section 4.5
 
 Successful response: `200 OK`, a JSON array of detected `SecurityFinding` objects. The controller persists the returned findings before responding.
 
-### 4.8 Retrieve persisted findings
+### 4.10 Retrieve persisted findings
 
 **GET** `/api/v1/findings`
 
@@ -294,7 +294,7 @@ Request body: none.
 
 Successful response: `200 OK`, a JSON array of persisted `SecurityFindingEntity` objects.
 
-### 4.9 Calculate research evaluation metrics
+### 4.11 Calculate research evaluation metrics
 
 **POST** `/api/v1/research/metrics`
 
