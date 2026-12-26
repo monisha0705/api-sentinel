@@ -779,7 +779,7 @@ try {
                 <p className="mt-2 text-sm text-gray-400">{result.identity} → {result.endpoint}</p>
                 <div className="mt-3 flex gap-6 text-xs text-gray-400">
                   <span>Expected: {result.expectedStatus}</span>
-                  <span>Actual: {result.actualStatus}</span>
+                  <span>Actual: {result.actualStatus === 0 ? 'No HTTP response' : result.actualStatus}</span>
                 </div>
                 <details className="mt-3">
   <summary className="cursor-pointer text-xs text-violet-400">View response evidence</summary>
