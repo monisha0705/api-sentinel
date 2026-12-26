@@ -19,6 +19,13 @@ interface SecurityTestCase {
   requestBody?: string | null
 }
 
+interface PrioritizedTestCase {
+  priorityRank: number
+  priorityScore: number
+  rationale: string
+  testCase: SecurityTestCase
+}
+
 interface StrategyGenerationResult {
   strategy: string
   generatedTestCount: number
@@ -129,6 +136,8 @@ function getRequestErrorMessage(error: unknown, fallback: string): string {
 
 function TestRunsPage({ endpoints }: TestRunsPageProps) {
   const [testCases, setTestCases] = useState<SecurityTestCase[]>([])
+  const [prioritizedTests, setPrioritizedTests] = useState<PrioritizedTestCase[]>([])
+  const [prioritizing, setPrioritizing] = useState(false)
   const [results, setResults] = useState<TestExecutionResult[]>([])
   const [statefulResult, setStatefulResult] = useState<StatefulResult | null>(null)
   const [statefulFindings, setStatefulFindings] = useState<SecurityFinding[]>([])
@@ -272,6 +281,23 @@ try {
     }
   }
 
+  const prioritizeTests = async () => {
+    if (testCases.length === 0) {
+      setError('Generate security test cases before prioritizing them.')
+      return
+    }
+    try {
+      setPrioritizing(true)
+      setError('')
+      const response = await api.post<PrioritizedTestCase[]>('/tests/prioritize', testCases)
+      setPrioritizedTests(response.data)
+    } catch (err) {
+      setError(getRequestErrorMessage(err, 'Unable to prioritize generated test cases.'))
+    } finally {
+      setPrioritizing(false)
+    }
+  }
+
   const executeTests = async () => {
     if (testCases.length === 0) {
       setError('Generate security tests first.')
@@ -384,6 +410,11 @@ try {
             {executing ? <Loader2 className="animate-spin" size={18} /> : <Play size={18} />}
             {executing ? 'Executing...' : 'Execute Tests'}
           </button>
+          <button onClick={prioritizeTests} disabled={prioritizing || testCases.length === 0}
+            className="flex items-center gap-2 rounded-lg border border-amber-500/40 px-4 py-2 text-amber-300 hover:bg-amber-500/10 disabled:opacity-50">
+            {prioritizing ? <Loader2 className="animate-spin" size={18} /> : <AlertTriangle size={18} />}
+            {prioritizing ? 'Prioritizing...' : 'Prioritize Tests'}
+          </button>
           <button onClick={executeStatefulTest} disabled={statefulExecuting}
             className="flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-white hover:bg-emerald-500 disabled:opacity-50">
             {statefulExecuting ? <Loader2 className="animate-spin" size={18} /> : <Workflow size={18} />}
@@ -469,6 +500,27 @@ try {
         </div>
       </div>
 <section className="rounded-xl border border-white/10 bg-[#111116] p-6">
+      {prioritizedTests.length > 0 && (
+        <section className="rounded-xl border border-white/10 bg-[#111116] p-6">
+          <h2 className="font-semibold text-white">Prioritized test execution order</h2>
+          <p className="mt-1 text-xs text-gray-500">
+            Deterministic heuristic scores for triage only; they are not probabilities or measured vulnerability likelihoods.
+          </p>
+          <div className="mt-4 space-y-2">
+            {prioritizedTests.map(item => (
+              <div key={item.testCase.testId} className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-white/10 p-3">
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-white">#{item.priorityRank} · {item.testCase.testId}</p>
+                  <p className="mt-1 break-all text-xs text-gray-400">{item.testCase.method} {item.testCase.endpoint}</p>
+                  <p className="mt-1 text-xs text-gray-500">{item.rationale}</p>
+                </div>
+                <span className="shrink-0 text-sm font-semibold text-amber-300">Score {item.priorityScore}/100</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
         <h2 className="font-semibold text-white">Generated test cases</h2>
         {testCases.length === 0 ? (
           <p className="mt-4 text-sm text-gray-500">
