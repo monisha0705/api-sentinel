@@ -85,6 +85,43 @@ class SecurityGraphServiceTest {
     }
 
     @Test
+    void shouldRejectNullEntriesInsteadOfThrowingNullPointerException() {
+        SecurityGraphDefinition definition = new SecurityGraphDefinition(
+                java.util.Arrays.asList(
+                        new SecurityGraphDefinition.Identity("user-a", "User A", ""),
+                        null),
+                List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
+
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+                () -> service.buildGraph(definition));
+        assertTrue(error.getMessage().contains("Identity entries"));
+    }
+
+    @Test
+    void shouldRejectDuplicateIdentityIds() {
+        SecurityGraphDefinition definition = new SecurityGraphDefinition(
+                List.of(
+                        new SecurityGraphDefinition.Identity("user-a", "User A", ""),
+                        new SecurityGraphDefinition.Identity("user-a", "Duplicate", "")),
+                List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
+
+        assertThrows(IllegalArgumentException.class, () -> service.buildGraph(definition));
+    }
+
+    @Test
+    void shouldRejectBlankReferencesWithUsefulValidationError() {
+        SecurityGraphDefinition definition = new SecurityGraphDefinition(
+                List.of(new SecurityGraphDefinition.Identity("user-a", "User A", "")),
+                List.of(), List.of(),
+                List.of(new SecurityGraphDefinition.IdentityRole("user-a", " ")),
+                List.of(), List.of(), List.of(), List.of());
+
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+                () -> service.buildGraph(definition));
+        assertTrue(error.getMessage().contains("Unknown role reference"));
+    }
+
+    @Test
     void shouldAddPaymentWorkflowStatesAndTransitions() {
         SecurityGraph graph = service.buildBenchmarkGraph(List.of());
 
