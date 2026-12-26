@@ -94,6 +94,93 @@ public class TestCasePrioritizationService {
         return new Score(Math.min(score, 100), String.join("; ", reasons));
     }
 
+
+    public List<GraphPrioritizedTestCase> prioritizeWithGraph(
+            List<SecurityTestCase> testCases,
+            com.apisentinel.sentinel.graph.SecurityGraph graph) {
+        if (graph == null) throw new IllegalArgumentException("Security graph is required");
+        List<GraphPrioritizedTestCase> result = new ArrayList<>();
+        for (PrioritizedTestCase base : prioritize(testCases)) {
+            SecurityTestCase test = base.testCase();
+            String evidence = graphEvidence(graph, test);
+            int bonus = evidence.isEmpty() ? 0 : 10;
+            result.add(new GraphPrioritizedTestCase(base.priorityRank(), base.priorityScore(),
+                    Math.min(100, base.priorityScore() + bonus),
+                    bonus == 0 ? base.rationale() + "; no matching graph evidence"
+                            : base.rationale() + "; graph evidence: " + evidence,
+                    test));
+        }
+        result.sort(Comparator.comparingInt(GraphPrioritizedTestCase::graphPriorityScore).reversed()
+                .thenComparingInt(GraphPrioritizedTestCase::originalPriorityRank));
+        List<GraphPrioritizedTestCase> ranked = new ArrayList<>();
+        for (int i = 0; i < result.size(); i++) {
+            GraphPrioritizedTestCase item = result.get(i);
+            ranked.add(new GraphPrioritizedTestCase(i + 1, item.originalPriorityRank(),
+                    item.graphPriorityScore(), item.rationale(), item.testCase()));
+        }
+        return List.copyOf(ranked);
+    }
+
+    private String graphEvidence(
+            com.apisentinel.sentinel.graph.SecurityGraph graph, SecurityTestCase test) {
+        if (test.testType() == null || test.identity() == null) return "";
+        var identity = graph.getNodes().stream()
+                .filter(n -> n.type() == com.apisentinel.sentinel.graph.NodeType.IDENTITY
+                        && n.id().equals(test.identity())).findFirst().orElse(null);
+        if (identity == null) return "";
+        String method = test.method() == null ? "" : test.method().toUpperCase(Locale.ROOT);
+        var endpoint = graph.getNodes().stream()
+                .filter(n -> n.type() == com.apisentinel.sentinel.graph.NodeType.ENDPOINT)
+                .filter(n -> n.id().startsWith(method + ":"))
+                .filter(n -> pathMatches(n.id().substring(n.id().indexOf(':') + 1), test.endpoint()))
+                .findFirst().orElse(null);
+        if (endpoint == null) return "";
+
+        String type = test.testType().toUpperCase(Locale.ROOT);
+        if ("BOLA".equals(type) && test.targetResource() != null) {
+            var resource = graph.getNodes().stream()
+                    .filter(n -> n.type() == com.apisentinel.sentinel.graph.NodeType.RESOURCE
+                            && n.id().equals(test.targetResource())).findFirst().orElse(null);
+            if (resource == null) return "";
+            boolean endpointAccesses = graph.getOutgoingRelationships(endpoint).stream()
+                    .anyMatch(e -> e.relationship() == com.apisentinel.sentinel.graph.RelationshipType.ACCESSES
+                            && graph.getTarget(e).equals(resource));
+            boolean identityOwns = graph.getOutgoingRelationships(identity).stream()
+                    .anyMatch(e -> e.relationship() == com.apisentinel.sentinel.graph.RelationshipType.OWNS
+                            && graph.getTarget(e).equals(resource));
+            boolean otherOwns = graph.getNodes().stream()
+                    .filter(n -> n.type() == com.apisentinel.sentinel.graph.NodeType.IDENTITY
+                            && !n.equals(identity))
+                    .anyMatch(n -> graph.getOutgoingRelationships(n).stream()
+                            .anyMatch(e -> e.relationship() == com.apisentinel.sentinel.graph.RelationshipType.OWNS
+                                    && graph.getTarget(e).equals(resource)));
+            if (endpointAccesses && !identityOwns && otherOwns) {
+                return "endpoint accesses a resource owned by a different identity";
+            }
+        }
+        if ("BFLA".equals(type)) {
+            var requiredRoles = graph.getOutgoingRelationships(endpoint).stream()
+                    .filter(e -> e.relationship() == com.apisentinel.sentinel.graph.RelationshipType.REQUIRES_ROLE)
+                    .map(graph::getTarget).toList();
+            boolean missingRole = !requiredRoles.isEmpty() && requiredRoles.stream().noneMatch(role ->
+                    graph.getOutgoingRelationships(identity).stream()
+                            .anyMatch(e -> e.relationship() == com.apisentinel.sentinel.graph.RelationshipType.HAS_ROLE
+                                    && graph.getTarget(e).equals(role)));
+            if (missingRole) return "identity lacks an endpoint-required role";
+        }
+        return "";
+    }
+
+    private boolean pathMatches(String template, String concrete) {
+        String regex = java.util.regex.Pattern.quote(template)
+                .replaceAll("\\\\\\\\{[^/{}]+\\\\\\\}", "[^/]+");
+        return concrete != null && concrete.matches(regex);
+    }
+
+    public record GraphPrioritizedTestCase(
+            int graphPriorityRank, int originalPriorityRank, int graphPriorityScore,
+            String rationale, SecurityTestCase testCase) {}
+
     public record PrioritizedTestCase(
             int priorityRank,
             int priorityScore,
