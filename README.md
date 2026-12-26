@@ -573,7 +573,7 @@ The following scanner endpoints are implemented in the current backend.
 | POST | `/api/v1/findings/detect` | Detect and persist findings from execution results |
 | POST | `/api/v1/findings/detect/stateful` | Detect and persist a stateful business logic finding |
 | GET | `/api/v1/findings` | Retrieve persisted findings |
-| POST | `/api/v1/research/metrics` | Calculate confusion-matrix counts, precision, recall, F1 and accuracy from labelled experiment results |
+| POST | `/api/v1/research/metrics` | Calculate metrics for one completed labelled result set |\n| POST | `/api/v1/research/metrics/compare` | Compare multiple completed strategy prediction sets against shared ground truth |
 
 For request and response structures, see [API_CONTRACTS.md](API_CONTRACTS.md).
 
