@@ -254,7 +254,7 @@ try {
           </button>
         </div>
       </div>
- {error && (
+ <section className="rounded-xl border border-white/10 bg-[#111116] p-6">\n        <h2 className="font-semibold text-white">Generate from a configurable security model</h2>\n        <p className="mt-2 text-sm text-gray-400">Define identities, roles, resources, ownership and endpoint policies. Configure matching target credentials before execution.</p>\n        <textarea value={customDefinition} onChange={(event) => setCustomDefinition(event.target.value)} rows={16} spellCheck={false} aria-label="Configurable test generation JSON" className="mt-4 w-full rounded-lg border border-white/10 bg-black/30 p-3 font-mono text-xs text-gray-200 outline-none focus:border-violet-500" />\n        <button onClick={generateConfigurableTests} disabled={loading} className="mt-3 rounded-lg border border-violet-500/40 px-4 py-2 text-sm text-violet-300 hover:bg-violet-500/10 disabled:opacity-50">Generate From Custom Model</button>\n      </section>\n\n {error && (
         <div role="alert" className="flex items-start gap-2 rounded-lg bg-red-950 p-3 text-red-300">
           <AlertCircle className="mt-0.5 shrink-0" size={18} />
           <span>{error}</span>
