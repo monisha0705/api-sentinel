@@ -43,6 +43,10 @@ class GraphGuidedTestGeneratorTest {
                 "account-204", NodeType.RESOURCE, "Bob Account"
         );
 
+        GraphNode paymentResource = node(
+                "payment-501", NodeType.RESOURCE, "Payment 501"
+        );
+
         // Account endpoint
         GraphNode accountsEndpoint = node(
                 "GET:/api/accounts/{id}",
@@ -79,11 +83,16 @@ class GraphGuidedTestGeneratorTest {
                 RelationshipType.ACCESSES
         );
 
-        // Approval endpoint requires ADMIN
+        // Approval endpoint requires ADMIN and operates on payment resources.
         addRelationship(
                 approvalEndpoint,
                 administrator,
                 RelationshipType.REQUIRES_ROLE
+        );
+        addRelationship(
+                approvalEndpoint,
+                paymentResource,
+                RelationshipType.ACCESSES
         );
     }
 
@@ -216,7 +225,7 @@ class GraphGuidedTestGeneratorTest {
                         && test.identity().equals("alice")
                         && test.method().equals("POST")
                         && test.endpoint().equals(
-                                "/api/payments/{id}/approve"
+                                "/api/payments/501/approve"
                         )
                         && test.expectedStatus() == 403
         ));
@@ -232,7 +241,7 @@ class GraphGuidedTestGeneratorTest {
                         && test.identity().equals("bob")
                         && test.method().equals("POST")
                         && test.endpoint().equals(
-                                "/api/payments/{id}/approve"
+                                "/api/payments/501/approve"
                         )
                         && test.expectedStatus() == 403
         ));
