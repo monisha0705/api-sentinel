@@ -16,6 +16,7 @@ import com.apisentinel.sentinel.testgeneration.TestExecutionHistoryService;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.time.Instant;
 
 @RestController
 @RequestMapping("/api/v1/tests")
@@ -71,10 +72,26 @@ public class TestGenerationController {
         }
 
         List<TestExecutionResult> results = testCases.stream()
-                .map(executionService::execute)
+                .map(this::executeSafely)
                 .toList();
         historyService.saveRun(testCases, results);
         return results;
+    }
+
+    private TestExecutionResult executeSafely(SecurityTestCase testCase) {
+        try {
+            return executionService.execute(testCase);
+        } catch (RuntimeException exception) {
+            return new TestExecutionResult(
+                    testCase.testId(),
+                    testCase.identity(),
+                    testCase.endpoint(),
+                    testCase.expectedStatus(),
+                    0,
+                    false,
+                    "Execution failed before an HTTP response was received.",
+                    Instant.now());
+        }
     }
 
     @GetMapping("/history")
