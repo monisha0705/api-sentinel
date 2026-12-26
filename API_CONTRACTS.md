@@ -461,6 +461,36 @@ Request body supplies one independently reviewed ground-truth list and one predi
 
 Successful response is a JSON object keyed by strategy name; each value contains the confusion-matrix counts, precision, recall, F1 score, accuracy, and false positive rate. This endpoint evaluates supplied predictions only. It does not execute strategies, create ground truth, or establish that one strategy is superior.
 
+### 4.20 Bounded multi-hop graph path exploration
+
+**POST** `/api/v1/graph/paths`
+
+Request body:
+
+```json
+{
+  "definition": {
+    "identities": [],
+    "roles": [],
+    "resources": [],
+    "identityRoles": [],
+    "ownerships": [],
+    "endpointAccesses": [],
+    "endpointRoleRequirements": [],
+    "endpoints": [],
+    "workflowStates": [],
+    "workflowTransitions": [],
+    "endpointWorkflowPolicies": []
+  },
+  "sourceNodeId": "user-a",
+  "targetNodeId": "document-2",
+  "maxDepth": 5,
+  "maxPaths": 25
+}
+```
+
+The service builds the supplied validated graph and performs bounded breadth-first path exploration over directed relationships. It returns an array of path records containing `nodeIds`, `nodeNames`, `relationships`, and `hopCount`. Paths do not repeat nodes. `maxDepth` defaults to 5 and is constrained to 1–8; `maxPaths` defaults to 25 and is constrained to 1–100. An unknown source or target node is rejected. This endpoint enumerates graph paths; it does not itself execute HTTP requests or assert that a path is exploitable.
+
 ### 4.19 Persistent security projects, targets, and graph snapshots
 
 Projects persist a reusable security graph definition and optional target base URL. Credentials are deliberately not stored in project records.
@@ -537,6 +567,6 @@ Successful controller responses return their DTO/list values directly. A univers
 
 ## 8. Implementation status
 
-This document is intentionally limited to the implemented controller surface described above. Features such as platform-user authentication, project membership management, refresh-token rotation, generic pagination, and a universal response envelope are not implemented.
+This document is intentionally limited to the implemented controller surface described above. Features such as platform-user authentication, project membership management, refresh-token rotation, generic pagination, adaptive graph prioritization, and a universal response envelope are not implemented.
 
 When an endpoint changes, update this document alongside its controller/DTO changes and corresponding tests.
