@@ -83,6 +83,10 @@ jobs:
         working-directory: sentinel-frontend
         run: npm ci
 
+      - name: Lint frontend
+        working-directory: sentinel-frontend
+        run: npm run lint
+
       - name: Build frontend
         working-directory: sentinel-frontend
         run: npm run build
