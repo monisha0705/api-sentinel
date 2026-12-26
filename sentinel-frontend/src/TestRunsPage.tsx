@@ -466,6 +466,34 @@ try {
       </section>
 
       <section className="rounded-xl border border-white/10 bg-[#111116] p-6">
+        <h2 className="font-semibold text-white">Recent execution history</h2>
+        <p className="mt-1 text-xs text-gray-500">Latest persisted HTTP test executions (up to 200 records).</p>
+        {history.length === 0 ? (
+          <p className="mt-4 text-sm text-gray-500">No persisted executions yet.</p>
+        ) : (
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="text-xs text-gray-500"><tr>
+                <th className="pb-3">Test</th><th className="pb-3">Identity</th>
+                <th className="pb-3">Endpoint</th><th className="pb-3">HTTP</th>
+                <th className="pb-3">Result</th><th className="pb-3">Executed</th>
+              </tr></thead>
+              <tbody>{history.map(item => (
+                <tr key={item.id} className="border-t border-white/10">
+                  <td className="py-3 text-gray-200">{item.testId}</td>
+                  <td className="py-3 text-gray-400">{item.identity}</td>
+                  <td className="py-3 font-mono text-xs text-gray-400">{item.endpoint}</td>
+                  <td className="py-3 text-gray-400">{item.expectedStatus} / {item.actualStatus}</td>
+                  <td className={item.passed ? 'py-3 text-emerald-400' : 'py-3 text-red-400'}>{item.passed ? 'Passed' : 'Failed'}</td>
+                  <td className="py-3 text-xs text-gray-500">{new Date(item.executedAt).toLocaleString()}</td>
+                </tr>
+              ))}</tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      <section className="rounded-xl border border-white/10 bg-[#111116] p-6">
         <h2 className="font-semibold text-white">Authorization execution results</h2>
         {results.length === 0 ? (
           <p className="mt-4 text-sm text-gray-500">No authorization execution results yet.</p>
