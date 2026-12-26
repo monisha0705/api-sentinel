@@ -38,7 +38,8 @@ export default function ResearchEvaluationPage() {
       return
     }
     if (!Array.isArray(actual) || !Array.isArray(predicted)
-      || actual.length === 0 || actual.some(v => typeof v !== 'boolean')
+      || actual.length === 0 || predicted.length !== actual.length
+      || actual.some(v => typeof v !== 'boolean')
       || predicted.some(v => typeof v !== 'boolean')) {
       setError('Both inputs must be non-empty arrays containing only true and false.')
       return
