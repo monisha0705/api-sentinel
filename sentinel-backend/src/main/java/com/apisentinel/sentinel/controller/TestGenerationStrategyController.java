@@ -15,7 +15,7 @@ import java.util.List;
 @RequestMapping("/api/v1/tests")
 public class TestGenerationStrategyController {
 
-    private static final int MAX_STRATEGY_EXECUTION_REQUESTS = 500;
+    private static final int MAX_STRATEGY_EXECUTION_REQUESTS = 100;
 
     private final TestGenerationStrategyService strategyService;
     private final HttpTestExecutionService executionService;
