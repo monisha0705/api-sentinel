@@ -79,7 +79,8 @@ public class GraphGuidedTestGenerator {
                         continue;
                     }
 
-                    if (!endpoint.id().startsWith("GET:")) {
+                    String endpointMethod = endpoint.id().substring(0, endpoint.id().indexOf(':'));
+                    if (!Set.of("GET", "PUT", "PATCH", "DELETE").contains(endpointMethod)) {
                         continue;
                     }
 
@@ -117,7 +118,11 @@ public class GraphGuidedTestGenerator {
                             identity.name()
                                     + " attempts to access a resource owned by "
                                     + owner,
-                            404
+                            endpointMethod.equals("GET") ? 404 : 403,
+                            endpointMethod.equals("PUT") || endpointMethod.equals("PATCH")
+                                    ? "{}" : null,
+                            null,
+                            null
                     ));
                 }
             }
