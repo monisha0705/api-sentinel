@@ -671,7 +671,7 @@ The project distinguishes between implemented functionality and planned research
 | Multi-hop graph traversal, workflow path exploration and test prioritization | Planned extension |
 | RULE_BASED / GRAPH_GUIDED / HYBRID comparison | Planned research extension |
 | Complete project and target management | Planned extension |
-| Explicit configurable identity, role, ownership and endpoint policy modelling | Implemented; automatic policy inference is not implemented |
+| Explicit configurable identity, role, ownership, endpoint policy and workflow state modelling | Implemented; automatic policy inference is not implemented |\n| Generic stateful workflow execution and invariant checking | Planned extension |
 | Research metrics calculation from externally supplied labelled results | Implemented; experiment orchestration and strategy comparison remain planned |
 | Automated research reporting | Planned extension |
 
@@ -763,4 +763,4 @@ The architecture is intended to evolve alongside the implementation. All researc
 
 ---
 
-**Architecture Status:** Core scanner, configurable security graph, graph-guided BOLA/BFLA generation, stateful benchmark workflow, findings, and frontend workflows implemented. Multi-hop workflow exploration, experiment orchestration, and broader platform management remain under development.
+**Architecture Status:** Core scanner, configurable security graph (including workflow states, transitions, and endpoint state policies), graph-guided BOLA/BFLA generation, stateful benchmark workflow, execution history, findings, and frontend workflows implemented. Multi-hop workflow exploration, experiment orchestration, and broader platform management remain under development.
