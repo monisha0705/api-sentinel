@@ -1055,7 +1055,7 @@ Existing migration files must not be silently edited after they have been applie
 - `test_execution_history`: generated record ID, per-request run UUID, test ID/type, identity, endpoint, target resource, expected/actual HTTP status, pass/fail flag, response body evidence, and execution timestamp.
 - Indexes on `run_id` and descending `executed_at` for run grouping and recent-history retrieval.
 
-`V3__add_expected_state_to_execution_history.sql` adds the nullable `expected_state` column so workflow state-oracle expectations are preserved alongside their HTTP reads.
+`V3__add_expected_state_to_execution_history.sql` adds the nullable `expected_state` column so workflow state-oracle expectations are preserved alongside their HTTP reads.\n\n`V4__create_security_projects.sql` creates:\n- `security_projects`: UUID primary key, project name, optional description, optional target base URL, serialized validated graph definition, and creation/update timestamps.\n- An index on descending `updated_at` for recent project listing.\n\nProject graph definitions are stored as JSON text and reconstructed into the typed graph model by the application. Credentials are not stored in project records. The target URL is configuration metadata and does not replace the HTTP executor's host allowlist.
 
 **Implemented Flyway schema — Sentinel Bank:**
 - `bank_users`: identity primary key, unique username, password hash, role, active flag, and creation timestamp. Role is constrained to `CUSTOMER` or `ADMIN`.
@@ -1064,9 +1064,9 @@ Existing migration files must not be silently edited after they have been applie
 - `payment_events`: identity primary key, payment and optional actor foreign keys, event type, from/to status, JSONB details, and creation timestamp. Includes status checks and lookup indexes.
 - V3 seeds the original synthetic Alice, Bob, and Admin users and accounts. V4 adds the isolated `sentinel_alice`, `sentinel_bob`, and `sentinel_admin` benchmark identities and their customer accounts.
 
-**Broader schema design:** The additional tables and relationships in Sections 5 and 14 (including projects, targets, persisted API specifications/endpoints, test identities/roles, resources, policies, workflows, graph snapshots, scans, reports, and research measurements) are proposed design, not represented by the checked-in migrations listed above.
+**Broader schema design:** The additional tables and relationships in Sections 5 and 14 (including normalized targets, persisted API specifications/endpoints, test identities/roles, resources, policies, workflows, scans, reports, and research measurements) remain proposed design. Project metadata and serialized graph snapshots are implemented by V4; the remaining normalized entities are not yet represented by migrations.
 
-**Persistence integration:** The backend persists findings in `security_findings` and HTTP execution records in `test_execution_history`. The latest 200 execution records are exposed by the test history API. Sentinel Bank persists users, accounts, payments, and payment events through its own schema. Do not infer that every proposed table or relationship has been implemented.
+**Persistence integration:** The backend persists findings in `security_findings`, HTTP execution records in `test_execution_history`, and project metadata plus graph definitions in `security_projects`. The latest 200 execution records are exposed by the test history API. Sentinel Bank persists users, accounts, payments, and payment events through its own schema. Do not infer that every proposed table or relationship has been implemented.
 
 A schema feature must not be marked implemented until its migration exists and its behavior has been tested against the intended database.
 
