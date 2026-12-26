@@ -427,7 +427,7 @@ Both Spring Boot services bind to `127.0.0.1` by default for local development. 
 For identities supplied through `/api/v1/graph/build/configurable` and
 `/api/v1/tests/generate/configurable`, HTTP execution can use per-identity
 credentials configured in Spring properties. The identity ID must contain only
-letters, digits, underscore, dot, or hyphen.
+letters, digits, underscore, dot, or hyphen (maximum 100 characters).
 
 Example properties (supply values through environment variables; do not commit
 real credentials):
