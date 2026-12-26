@@ -287,7 +287,7 @@ The first eight fields are also supported by a backward-compatible constructor t
 
 Content type: `application/json`
 
-Request body: a JSON array of `SecurityTestCase` objects as described in section 4.8.
+Request body: a JSON array of `SecurityTestCase` objects as described in section 4.8. A single execution batch is limited to 100 test cases, and test IDs must be unique.
 
 Successful response: `200 OK`, a JSON array of `TestExecutionResult` objects.
 
