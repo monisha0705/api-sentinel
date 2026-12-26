@@ -41,6 +41,7 @@ interface StrategyExecutionResult {
   executedTestCount: number
   passedTestCount: number
   executionResults: TestExecutionResult[]
+  findings: SecurityFinding[]
 }
 
 interface TestExecutionResult {
@@ -251,9 +252,12 @@ try {
       setStrategyExecutionResults(response.data)
       const historyResponse = await api.get<ExecutionHistoryItem[]>('/tests/history')
       setHistory(historyResponse.data)
+      const findingsResponse = await api.get<SecurityFinding[]>('/findings')
+      setFindings(findingsResponse.data)
+      const totalFindings = response.data.reduce((sum, item) => sum + item.findings.length, 0)
       const totalExecuted = response.data.reduce((sum, item) => sum + item.executedTestCount, 0)
       const totalPassed = response.data.reduce((sum, item) => sum + item.passedTestCount, 0)
-      setSuccessMessage(`Strategy execution finished: ${totalPassed}/${totalExecuted} requests matched their expected status. Each strategy was saved as a separate history run.`)
+      setSuccessMessage(`Strategy execution finished: ${totalPassed}/${totalExecuted} requests matched their expected status; ${totalFindings} finding(s) detected and persisted across the strategy runs.`)
     } catch (err) {
       setError(err instanceof SyntaxError
         ? 'The security model must be valid JSON.'
@@ -469,8 +473,13 @@ try {
                   </span>
                 </div>
                 <p className="mt-2 text-xs text-gray-500">
-                  Generated {result.generatedTestCount} · Executed {result.executedTestCount} · Generation {result.generationTimeMillis} ms · Execution {result.executionTimeMillis} ms
+                  Generated {result.generatedTestCount} · Executed {result.executedTestCount} · Generation {result.generationTimeMillis} ms · Execution {result.executionTimeMillis} ms · Findings {result.findings.length}
                 </p>
+                {result.findings.map(finding => (
+                  <p key={finding.findingId} className="mt-2 text-xs text-red-300">
+                    {finding.vulnerabilityType}: {finding.description}
+                  </p>
+                ))}
               </div>
             ))}
           </div>
