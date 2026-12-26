@@ -33,6 +33,9 @@ public class HttpTestExecutionService {
     @Value("${sentinel.target.base-url:http://127.0.0.1:8081}")
     private String targetBaseUrl;
 
+    @Value("${sentinel.target.allowed-hosts:127.0.0.1,localhost}")
+    private String allowedTargetHosts;
+
     @Value("${sentinel.credentials.alice:}")
     private String alicePassword;
 
@@ -267,6 +270,18 @@ public class HttpTestExecutionService {
                 || baseUri.getFragment() != null) {
             throw new IllegalStateException(
                     "Target base URL must be an HTTP(S) URL without user info, query, or fragment"
+            );
+        }
+
+        String configuredHost = baseUri.getHost().toLowerCase(Locale.ROOT);
+        boolean hostAllowed = java.util.Arrays.stream(
+                        allowedTargetHosts == null ? new String[0] : allowedTargetHosts.split(","))
+                .map(String::trim)
+                .filter(host -> !host.isEmpty())
+                .anyMatch(host -> host.equalsIgnoreCase(configuredHost));
+        if (!hostAllowed) {
+            throw new IllegalStateException(
+                    "Configured target host is not allowlisted. Add it to sentinel.target.allowed-hosts only for an authorized target."
             );
         }
 
