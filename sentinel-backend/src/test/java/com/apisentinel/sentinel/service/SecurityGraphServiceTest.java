@@ -122,6 +122,28 @@ class SecurityGraphServiceTest {
     }
 
     @Test
+    void shouldRejectUnsupportedHttpMethodsInConfigurableEndpoints() {
+        SecurityGraphDefinition definition = new SecurityGraphDefinition(
+                List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(),
+                List.of(new EndpointSummary("/documents", "TRACE", "traceDocuments",
+                        "Trace documents", List.of("documents"), 1, false)));
+
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+                () -> service.buildGraph(definition));
+        assertTrue(error.getMessage().contains("Unsupported HTTP method"));
+    }
+
+    @Test
+    void shouldRejectNonAbsoluteOrQueryBearingEndpointPaths() {
+        SecurityGraphDefinition definition = new SecurityGraphDefinition(
+                List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(),
+                List.of(new EndpointSummary("//evil.example/path", "GET", "badPath",
+                        "Invalid path", List.of(), 1, false)));
+
+        assertThrows(IllegalArgumentException.class, () -> service.buildGraph(definition));
+    }
+
+    @Test
     void shouldAddPaymentWorkflowStatesAndTransitions() {
         SecurityGraph graph = service.buildBenchmarkGraph(List.of());
 
