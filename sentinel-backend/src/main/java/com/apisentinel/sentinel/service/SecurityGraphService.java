@@ -119,8 +119,8 @@ public class SecurityGraphService {
 
             for (EndpointSummary endpoint : endpoints) {
 
-                String method = endpoint.method().toUpperCase();
-                String path = endpoint.path().toLowerCase();
+                String method = endpoint.method().toUpperCase(Locale.ROOT);
+                String path = endpoint.path().toLowerCase(Locale.ROOT);
 
                 String endpointId = method + ":" + endpoint.path();
 
