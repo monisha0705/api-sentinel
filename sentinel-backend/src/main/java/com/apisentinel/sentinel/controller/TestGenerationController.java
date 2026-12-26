@@ -80,7 +80,9 @@ public class TestGenerationController {
                 || testCase.endpoint().startsWith("//")
                 || testCase.endpoint().contains("?")
                 || testCase.endpoint().contains("#")
-                || testCase.endpoint().contains("\\"))) {
+                || testCase.endpoint().contains("\\")
+                || testCase.endpoint().contains("{")
+                || testCase.endpoint().contains("}"))) {
             throw new IllegalArgumentException(
                     "Every test case requires a test ID, identity, supported HTTP method, and safe absolute API path");
         }
