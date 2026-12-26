@@ -254,7 +254,7 @@ public class SecurityGraphService {
             }
             if (!endpoint.path().startsWith("/") || endpoint.path().startsWith("//")
                     || endpoint.path().contains("?") || endpoint.path().contains("#")
-                    || endpoint.path().contains("\\\\")) {
+                    || endpoint.path().contains("\\")) {
                 throw new IllegalArgumentException("Endpoint path must be an absolute API path");
             }
             String id = method + ":" + endpoint.path();
