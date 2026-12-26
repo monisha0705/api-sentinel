@@ -172,9 +172,18 @@ public class TestCasePrioritizationService {
     }
 
     private boolean pathMatches(String template, String concrete) {
-        String regex = java.util.regex.Pattern.quote(template)
-                .replaceAll("\\\\\\\\{[^/{}]+\\\\\\\}", "[^/]+");
-        return concrete != null && concrete.matches(regex);
+        if (concrete == null) return false;
+        java.util.regex.Matcher matcher = java.util.regex.Pattern
+                .compile("\\\\{[^/{}]+\\\\}").matcher(template);
+        StringBuilder regex = new StringBuilder("^");
+        int offset = 0;
+        while (matcher.find()) {
+            regex.append(java.util.regex.Pattern.quote(template.substring(offset, matcher.start())));
+            regex.append("[^/]+");
+            offset = matcher.end();
+        }
+        regex.append(java.util.regex.Pattern.quote(template.substring(offset))).append("$");
+        return concrete.matches(regex.toString());
     }
 
     public record GraphPrioritizedTestCase(
