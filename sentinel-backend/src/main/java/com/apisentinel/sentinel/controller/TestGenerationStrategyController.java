@@ -1,6 +1,9 @@
 package com.apisentinel.sentinel.controller;
 
 import com.apisentinel.sentinel.research.StrategyGenerationResult;
+import com.apisentinel.sentinel.finding.FindingDetectionService;
+import com.apisentinel.sentinel.finding.FindingPersistenceService;
+import com.apisentinel.sentinel.finding.SecurityFinding;
 import com.apisentinel.sentinel.research.TestGenerationStrategyRequest;
 import com.apisentinel.sentinel.research.TestGenerationStrategyService;
 import com.apisentinel.sentinel.testgeneration.HttpTestExecutionService;
@@ -21,14 +24,20 @@ public class TestGenerationStrategyController {
     private final TestGenerationStrategyService strategyService;
     private final HttpTestExecutionService executionService;
     private final TestExecutionHistoryService historyService;
+    private final FindingDetectionService findingDetectionService;
+    private final FindingPersistenceService findingPersistenceService;
 
     public TestGenerationStrategyController(
             TestGenerationStrategyService strategyService,
             HttpTestExecutionService executionService,
-            TestExecutionHistoryService historyService) {
+            TestExecutionHistoryService historyService,
+            FindingDetectionService findingDetectionService,
+            FindingPersistenceService findingPersistenceService) {
         this.strategyService = strategyService;
         this.executionService = executionService;
         this.historyService = historyService;
+        this.findingDetectionService = findingDetectionService;
+        this.findingPersistenceService = findingPersistenceService;
     }
 
     @PostMapping("/generate/strategies")
@@ -65,6 +74,9 @@ public class TestGenerationStrategyController {
             if (!results.isEmpty()) {
                 historyService.saveRun(testCases, results);
             }
+            List<SecurityFinding> findings =
+                    findingDetectionService.detectFindings(testCases, results);
+            findingPersistenceService.saveFindings(findings);
             long passed = results.stream().filter(TestExecutionResult::passed).count();
             return new StrategyExecutionResult(
                     strategy.strategy(),
@@ -73,7 +85,8 @@ public class TestGenerationStrategyController {
                     executionTimeMillis,
                     results.size(),
                     passed,
-                    results);
+                    results,
+                    findings);
         }).toList();
     }
 
@@ -100,5 +113,6 @@ public class TestGenerationStrategyController {
             long executionTimeMillis,
             int executedTestCount,
             long passedTestCount,
-            List<TestExecutionResult> executionResults) {}
+            List<TestExecutionResult> executionResults,
+            List<SecurityFinding> findings) {}
 }
