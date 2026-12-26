@@ -208,6 +208,12 @@ public class SecurityGraphService {
             }
         }
 
+        if (endpoints != null && endpoints.stream().anyMatch(endpoint ->
+                endpoint == null || isBlank(endpoint.method()) || isBlank(endpoint.path()))) {
+            throw new IllegalArgumentException(
+                    "Every benchmark endpoint requires an HTTP method and path");
+        }
+
         return graph;
     }
 
@@ -318,6 +324,15 @@ public class SecurityGraphService {
             connect(graph, require(endpointsById, requirement.endpointId(), "endpoint"),
                     require(roles, requirement.roleId(), "role"), RelationshipType.REQUIRES_ROLE);
         }
+        long uniqueNodeIds = graph.getNodes().stream()
+                .map(GraphNode::id)
+                .distinct()
+                .count();
+        if (uniqueNodeIds != graph.getNodeCount()) {
+            throw new IllegalArgumentException(
+                    "Graph node IDs must be globally unique across identities, roles, resources, endpoints, and workflow states");
+        }
+
         return graph;
     }
 
