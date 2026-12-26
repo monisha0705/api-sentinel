@@ -322,7 +322,7 @@ class HttpTestExecutionServiceTest {
         SecurityTestCase testCase = createTestCase(
                 "user-without-credentials", "/api/accounts/202", 200
         );
-        assertThrows(IllegalStateException.class, () -> executionService.execute(testCase));
+        assertThrows(IllegalArgumentException.class, () -> executionService.execute(testCase));
     }
 
     private SecurityTestCase createTestCase(
