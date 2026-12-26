@@ -238,18 +238,20 @@ Potential node categories include:
 - Role
 - Resource
 - Endpoint
-- Operation
 - Workflow state
 
 Potential edge relationships include:
 
 - `HAS_ROLE`
 - `OWNS`
-- `CAN_ACCESS`
-- `INVOKES`
-- `TRANSITIONS_TO`
+- `ACCESSES`
+- `MODIFIES`
+- `APPROVES`
+- `CREATES`
 - `REQUIRES_ROLE`
-- `OPERATES_ON`
+- `REQUIRES_STATE`
+- `PRODUCES_STATE`
+- `TRANSITIONS_TO`
 
 Responsibilities:
 
@@ -459,15 +461,9 @@ API Sentinel and Sentinel Bank use separate PostgreSQL databases.
 
 **Database:** `api_sentinel_db`
 
-The implemented database migration creates the `security_findings` table and associated indexes.
+The implemented migrations create the `security_findings` and `test_execution_history` tables.
 
-The findings table supports persistence of detected security issues.
-
-The current implementation includes indexes associated with:
-
-- Severity.
-- Vulnerability type.
-- Detection timestamp.
+The findings table persists detected security issues and indexes severity, vulnerability type, and detection timestamp. The execution-history table stores per-request results, response evidence, and run IDs, with indexes for run grouping and recent-history retrieval.
 
 The complete research-oriented data model is broader than the currently implemented database schema.
 
@@ -651,29 +647,30 @@ The project distinguishes between implemented functionality and planned research
 
 | Component | Current status |
 |---|---|
-| Spring Boot scanner foundation | Implemented |
-| OpenAPI upload and parsing | Implemented |
-| Benchmark and configurable security graph construction | Implemented |
-| Graph-guided BOLA/BFLA test generation from explicit relationships | Implemented |
-| HTTP request execution | Implemented |
-| Stateful payment test execution | Implemented |
-| Configurable sequential workflow execution and pre/post state invariant checking | Implemented |
-| Response and state validation | Implemented |
-| Finding detection | Implemented |
-| Finding persistence | Implemented |
-| Findings retrieval | Implemented |
-| Sentinel Bank payment workflow | Implemented |
-| Secure/vulnerable benchmark configuration | Implemented |
-| React frontend for specification, graph, test, findings and metric workflows | Implemented |
-| Multi-hop graph traversal, workflow path exploration and test prioritization | Planned extension |
-| RULE_BASED / GRAPH_GUIDED / HYBRID comparison | Planned research extension |
-| Complete project and target management | Planned extension |
-| Explicit configurable identity, role, ownership, endpoint policy and workflow state modelling | Implemented; automatic policy inference is not implemented |
-| Generic stateful workflow execution and invariant checking | Planned extension |
-| Research metrics calculation from externally supplied labelled results | Implemented; experiment orchestration and strategy comparison remain planned |
-| Automated research reporting | Planned extension |
+| Spring Boot scanner foundation and OpenAPI parsing | Implemented |
+| Benchmark and configurable security graph construction | Implemented API; graph models are request-supplied, not persisted |
+| Typed graph relationships including workflow states and transitions | Implemented |
+| Graph-guided BOLA/BFLA test generation | Implemented; BOLA generation currently targets GET endpoints |
+| RULE_BASED, GRAPH_GUIDED, and HYBRID test generation | Implemented |
+| Deterministic test prioritization with score and rationale | Implemented heuristic; not a probability model |
+| HTTP request execution with target host allowlist and remote HTTPS requirement | Implemented |
+| Stateful payment benchmark execution | Implemented |
+| Operator-defined sequential workflow execution and state-oracle checking | Implemented |
+| Finding detection for BOLA, BFLA, and business-logic scenarios | Implemented |
+| Finding persistence and retrieval | Implemented |
+| HTTP and workflow execution history persistence | Implemented |
+| Research metric calculation including false positive rate | Implemented API |
+| Strategy prediction comparison against supplied ground truth | Implemented API/UI |
+| On-demand execution of multiple strategy sets | Implemented; 100-request cap, no target reset or repeated controlled trials |
+| React frontend for specification, graph, test, findings, prioritization and metric workflows | Implemented |
+| Persistent project and target management | Planned extension |
+| Persisted graph snapshots and policy management | Planned extension |
+| Mutation-oriented BOLA generation and multi-hop graph path exploration | Planned extension |
+| Adaptive graph prioritization | Planned extension |
+| Controlled repeated experiments, target reset, randomization and aggregate statistical reporting | Planned extension |
+| Automated research reporting/export | Planned extension |
 
-**Status note:** Implemented means the functionality has been developed and verified in the current project. Planned means it is part of the intended architecture but is not yet established as implemented functionality.
+**Status note:** Implemented means the code and integration are present in the repository. Runtime correctness and compatibility still require the project test/build validation. Planned means the feature is not yet established as implemented functionality.
 
 This table should be updated as features are developed and tested.
 
@@ -692,62 +689,48 @@ This table should be updated as features are developed and tested.
 11. Research results must be based on actual benchmark executions.
 12. Architectural documentation must reflect the current implementation.
 
-## 14. Future Development Roadmap
+## 14. Remaining Development Roadmap
 
-The development roadmap is organized into the following stages.
+The following items are the remaining engineering extensions. Core scanner, benchmark, configurable graph, strategy generation/execution, prioritization, metrics, and frontend foundations are already present.
 
-### Stage 1 — Core Scanner Foundation
+### Stage 1 — Persistent Platform Management
 
-- Backend project foundation.
-- PostgreSQL integration.
-- OpenAPI specification processing.
-- Security graph construction.
-- Rule-based test generation.
-- HTTP execution.
-- Finding detection and persistence.
+- Project and target management.
+- Persisted identity, role, ownership, and authorization policy models.
+- Persisted API specifications and reusable graph snapshots.
 
-### Stage 2 — Benchmark Application
+### Stage 2 — Broader Authorization Coverage
 
-- Synthetic identity configuration.
-- Payment workflow.
-- Secure and vulnerable execution modes.
-- Reproducible benchmark scenarios.
-- Ground-truth documentation.
+- Mutation-oriented BOLA test generation for PUT, PATCH, and DELETE.
+- More flexible path-parameter-to-resource bindings.
+- Broader role and permission policy modelling.
 
-### Stage 3 — Advanced Security Modelling
+### Stage 3 — Advanced Graph Exploration
 
-- General identity and role modelling.
-- Resource ownership relationships.
-- Configurable authorization policies.
-- Workflow state modelling.
-- Security invariant evaluation.
+- Bounded multi-hop path exploration.
+- Workflow-aware candidate generation from state-transition policies.
+- Adaptive prioritization using graph reachability and policy relationships.
 
-### Stage 4 — Graph-Guided Testing
+### Stage 4 — Controlled Research Experiments
 
-- Advanced graph traversal.
-- Bounded path exploration.
-- Identity-resource-operation relationship analysis.
-- Graph-guided test generation.
-- Test prioritization.
+- Target-state reset and fixture orchestration.
+- Randomized strategy execution order.
+- Repeated trials with fixed request budgets.
+- Aggregate statistics and reproducibility metadata.
 
-### Stage 5 — Research Evaluation
+### Stage 5 — Evidence and Reporting
 
-- Independent rule-based implementation.
-- Graph-guided implementation.
-- Hybrid implementation.
-- Controlled benchmark experiments.
-- Precision, recall, F1, and coverage analysis.
-- Reproducibility and statistical analysis.
+- Persisted ground-truth scenario catalogue.
+- Finding and execution evidence export.
+- Automated metric and experiment report export.
 
-### Stage 6 — Frontend and Reporting Extensions
+### Stage 6 — Operational Extensions
 
-- Complete project and target management.
-- Scan history and monitoring.
-- Detailed execution evidence.
-- Research metric visualization.
-- Report generation and export.
+- History filtering and pagination.
+- More granular scan configuration and monitoring.
+- Additional benchmark applications and vulnerability scenarios.
 
-The roadmap describes intended development work. Completion of a stage requires implementation, testing, and documentation.
+Deployment and research-paper writing are tracked separately from this development roadmap.
 
 ## 15. Conclusion
 
