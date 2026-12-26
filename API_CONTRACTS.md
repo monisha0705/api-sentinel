@@ -249,7 +249,7 @@ Content type: `application/json`
 
 Request body: a JSON array of `SecurityTestCase` objects.
 
-Successful response is an ordered array of objects containing `priorityRank`, `priorityScore`, `rationale`, and `testCase`. Scores use deterministic weights for vulnerability class, HTTP method, request-body presence, explicit preconditions, expected-state assertions, and target-resource specificity. Ties preserve the original input order.
+Successful response is an ordered array of objects containing `priorityRank`, `priorityScore`, `rationale`, and `testCase`. Scores use deterministic weights: base score BUSINESS_LOGIC 90, BFLA 80, BOLA 75, STATE_VERIFICATION 20, and other types 40; method additions DELETE +15, PUT/PATCH +12, POST +10; request body +3; precondition +4; expected-state assertion +4; and specific target resource +2. Scores are capped at 100. Ties preserve the original input order.
 
 The score is a transparent triage heuristic only. It is not a probability, a learned model, or an empirically validated estimate of vulnerability likelihood. An empty list returns an empty list; null input or null entries are rejected.
 
