@@ -93,7 +93,11 @@ public class TestGenerationStrategyController {
     private TestExecutionResult executeSafely(SecurityTestCase testCase) {
         try {
             return executionService.execute(testCase);
-        } catch (RuntimeException exception) {
+        } catch (IllegalStateException exception) {
+            if (exception.getMessage() == null
+                    || !exception.getMessage().startsWith("Failed to execute test ")) {
+                throw exception;
+            }
             return new TestExecutionResult(
                     testCase.testId(),
                     testCase.identity(),
