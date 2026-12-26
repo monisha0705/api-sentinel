@@ -97,11 +97,21 @@ public class FindingDetectionService {
         if (result == null || result.steps() == null || result.steps().size() < 3) {
             return List.of();
         }
-        TestExecutionResult action = result.steps().get(1);
-        boolean forbiddenActionAccepted = action.expectedStatus() == 403
-                && action.actualStatus() >= 200 && action.actualStatus() < 300;
+        // The first and last entries are state-oracle reads; all entries
+        // between them are operator-defined actions. Inspect every action
+        // rather than assuming the first action is the security-sensitive one.
+        List<TestExecutionResult> actions = result.steps().subList(
+                1, result.steps().size() - 1);
+        TestExecutionResult forbiddenAction = actions.stream()
+                .filter(step -> step.expectedStatus() == 403
+                        && step.actualStatus() >= 200
+                        && step.actualStatus() < 300)
+                .findFirst()
+                .orElse(null);
+        TestExecutionResult evidenceAction = forbiddenAction != null
+                ? forbiddenAction : actions.get(0);
         boolean unexpectedFinalState = !result.invariantPreserved();
-        if (!forbiddenActionAccepted && !unexpectedFinalState) {
+        if (forbiddenAction == null && !unexpectedFinalState) {
             return List.of();
         }
 
@@ -118,13 +128,18 @@ public class FindingDetectionService {
                 "BUSINESS_LOGIC",
                 "HIGH",
                 result.identity(),
-                action.endpoint(),
+                evidenceAction.endpoint(),
                 result.scenarioId(),
-                "Workflow invariant violated: expected final state "
-                        + result.expectedFinalState() + " but observed "
-                        + result.finalState(),
-                action.expectedStatus(),
-                action.actualStatus(),
+                forbiddenAction != null
+                        ? "Workflow accepted an action expected to be forbidden (HTTP "
+                                + forbiddenAction.actualStatus() + "). Final state: "
+                                + result.finalState() + "; expected invariant state: "
+                                + result.expectedFinalState()
+                        : "Workflow invariant violated: expected final state "
+                                + result.expectedFinalState() + " but observed "
+                                + result.finalState(),
+                evidenceAction.expectedStatus(),
+                evidenceAction.actualStatus(),
                 evidence,
                 Instant.now()));
     }
