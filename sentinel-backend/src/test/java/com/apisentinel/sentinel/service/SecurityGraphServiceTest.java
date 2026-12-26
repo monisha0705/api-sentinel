@@ -143,6 +143,17 @@ class SecurityGraphServiceTest {
         assertThrows(IllegalArgumentException.class, () -> service.buildGraph(definition));
     }
 
+
+    @Test
+    void shouldRejectBackslashesInConfigurableEndpointPaths() {
+        SecurityGraphDefinition definition = new SecurityGraphDefinition(
+                List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(),
+                List.of(new EndpointSummary("/api\\\\..\\\\admin", "GET", "badPath",
+                        "Invalid path", List.of(), 0, false)));
+
+        assertThrows(IllegalArgumentException.class, () -> service.buildGraph(definition));
+    }
+
     @Test
     void shouldAddPaymentWorkflowStatesAndTransitions() {
         SecurityGraph graph = service.buildBenchmarkGraph(List.of());
