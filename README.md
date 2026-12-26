@@ -118,7 +118,7 @@ The configurable graph is an explicit security model supplied by the operator. O
 
 - Execute generated test cases against the configured target host.
 - Use benchmark credentials or per-identity credentials configured outside the graph model.
-- Capture observed HTTP status, response evidence, and execution time.
+- Capture observed HTTP status, response evidence, and execution timestamps. Strategy-level execution duration is reported separately.
 - Persist recent HTTP test execution records with run identifiers and expose the latest 200 records.
 - Keep endpoint requests on the configured target host and apply request timeouts.
 
