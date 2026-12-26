@@ -13,6 +13,8 @@ import java.util.Set;
 @Service
 public class WorkflowTestExecutionService {
 
+    private static final int MAX_WORKFLOW_STEPS = 50;
+
     private final HttpTestExecutionService httpExecutor;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
@@ -97,6 +99,10 @@ public class WorkflowTestExecutionService {
                 || blank(scenario.expectedFinalState())
                 || scenario.steps() == null || scenario.steps().isEmpty()) {
             throw new IllegalArgumentException("Workflow scenario requires identity, state oracle, states, and at least one step");
+        }
+        if (scenario.steps().size() > MAX_WORKFLOW_STEPS) {
+            throw new IllegalArgumentException(
+                    "A workflow is limited to " + MAX_WORKFLOW_STEPS + " action steps");
         }
         if (scenario.steps().stream().anyMatch(step -> step == null
                 || blank(step.testId()) || blank(step.method()) || blank(step.endpoint()))) {
