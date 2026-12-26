@@ -12,6 +12,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.HashSet;
+import java.util.Set;
 
 @Service
 public class TestGenerationStrategyService {
@@ -36,11 +38,18 @@ public class TestGenerationStrategyService {
         }
         SecurityGraph graph = graphService.buildGraph(request.definition());
         List<StrategyGenerationResult> results = new ArrayList<>();
+        Set<String> seenStrategies = new HashSet<>();
         for (String raw : request.strategies()) {
             if (raw == null || raw.isBlank()) {
                 throw new IllegalArgumentException("Strategy names must not be blank");
             }
             String strategy = raw.trim().toUpperCase(Locale.ROOT);
+            if (!Set.of("RULE_BASED", "GRAPH_GUIDED", "HYBRID").contains(strategy)) {
+                throw new IllegalArgumentException("Unsupported generation strategy: " + strategy);
+            }
+            if (!seenStrategies.add(strategy)) {
+                throw new IllegalArgumentException("Duplicate generation strategy: " + strategy);
+            }
             long start = System.nanoTime();
             List<SecurityTestCase> tests = switch (strategy) {
                 case "RULE_BASED" -> ruleGenerator.generate(request.definition());
