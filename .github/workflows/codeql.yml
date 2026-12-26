@@ -25,17 +25,35 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        language: [ 'java-kotlin', 'javascript-typescript' ]
+        include:
+          - language: java-kotlin
+            build-mode: manual
+          - language: javascript-typescript
+            build-mode: none
 
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Set up Java 21
+        if: matrix.language == 'java-kotlin'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v3
         with:
           languages: ${{ matrix.language }}
-          build-mode: autobuild
+          build-mode: ${{ matrix.build-mode }}
+
+      - name: Build Java modules for CodeQL
+        if: matrix.language == 'java-kotlin'
+        run: |
+          mvn -f sentinel-backend/pom.xml -DskipTests package
+          mvn -f sentinel-bank/pom.xml -DskipTests package
 
       - name: Perform CodeQL analysis
         uses: github/codeql-action/analyze@v3
