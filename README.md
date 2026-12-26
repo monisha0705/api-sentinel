@@ -114,7 +114,7 @@ The configurable graph is an explicit security model supplied by the operator. O
 
 - Execute generated test cases against the configured target host.
 - Use benchmark credentials or per-identity credentials configured outside the graph model.
-- Capture observed HTTP status, response evidence, and execution time.
+- Capture observed HTTP status, response evidence, and execution time.\n- Persist recent HTTP test execution records with run identifiers and expose the latest 200 records.
 - Keep endpoint requests on the configured target host and apply request timeouts.
 
 ### Stateful workflow testing
@@ -568,7 +568,7 @@ The following scanner endpoints are implemented in the current backend.
 | POST | `/api/v1/graph/build/configurable` | Build a graph from caller-supplied identities, roles, resources, ownership and endpoint policies |
 | POST | `/api/v1/tests/generate` | Generate benchmark security test cases |
 | POST | `/api/v1/tests/generate/configurable` | Generate BOLA/BFLA cases from an explicit security graph model |
-| POST | `/api/v1/tests/execute` | Execute supplied test cases |
+| POST | `/api/v1/tests/execute` | Execute supplied test cases and persist execution history |\n| GET | `/api/v1/tests/history` | Retrieve the latest 200 persisted HTTP test executions |
 | POST | `/api/v1/tests/execute/stateful` | Execute the stateful payment approval scenario |
 | POST | `/api/v1/findings/detect` | Detect and persist findings from execution results |
 | POST | `/api/v1/findings/detect/stateful` | Detect and persist a stateful business logic finding |
