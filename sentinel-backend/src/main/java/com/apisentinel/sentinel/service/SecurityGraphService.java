@@ -227,6 +227,7 @@ public class SecurityGraphService {
         Map<String, GraphNode> roles = new LinkedHashMap<>();
         Map<String, GraphNode> resources = new LinkedHashMap<>();
         Map<String, GraphNode> endpointsById = new LinkedHashMap<>();
+        Map<String, GraphNode> workflowStates = new LinkedHashMap<>();
 
         for (var item : safe(definition.identities())) {
             if (item == null) throw new IllegalArgumentException("Identity entries cannot be null");
@@ -264,6 +265,37 @@ public class SecurityGraphService {
                 throw new IllegalArgumentException("Duplicate endpoint: " + id);
             }
             graph.addNode(value);
+        }
+
+        for (var state : safe(definition.workflowStates())) {
+            if (state == null) {
+                throw new IllegalArgumentException("Workflow state entries cannot be null");
+            }
+            addUnique(graph, workflowStates,
+                    node(state.id(), NodeType.WORKFLOW_STATE, state.name(), state.description()),
+                    "workflow state");
+        }
+        for (var transition : safe(definition.workflowTransitions())) {
+            if (transition == null) {
+                throw new IllegalArgumentException("Workflow transition entries cannot be null");
+            }
+            connect(graph,
+                    require(workflowStates, transition.fromStateId(), "workflow state"),
+                    require(workflowStates, transition.toStateId(), "workflow state"),
+                    RelationshipType.TRANSITIONS_TO);
+        }
+        for (var policy : safe(definition.endpointWorkflowPolicies())) {
+            if (policy == null) {
+                throw new IllegalArgumentException("Endpoint workflow policy entries cannot be null");
+            }
+            GraphNode endpoint = require(endpointsById, policy.endpointId(), "endpoint");
+            GraphNode requiredState = require(workflowStates, policy.requiredStateId(), "workflow state");
+            connect(graph, endpoint, requiredState, RelationshipType.REQUIRES_STATE);
+            if (policy.resultingStateId() != null && !policy.resultingStateId().isBlank()) {
+                GraphNode resultingState = require(
+                        workflowStates, policy.resultingStateId(), "workflow state");
+                connect(graph, endpoint, resultingState, RelationshipType.PRODUCES_STATE);
+            }
         }
 
         for (var assignment : safe(definition.identityRoles())) {
