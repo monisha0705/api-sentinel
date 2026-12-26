@@ -159,47 +159,66 @@ public class GraphGuidedTestGenerator {
             String method = endpointId.substring(0, separatorIndex);
             String path = endpointId.substring(separatorIndex + 1);
 
+            String path = endpointId.substring(separatorIndex + 1);
+            java.util.regex.Matcher matcher = java.util.regex.Pattern
+                    .compile("\\{[^/{}]+\\}").matcher(path);
+            boolean hasPathParameter = matcher.find();
+            String parameter = hasPathParameter ? matcher.group() : null;
+            if (hasPathParameter && matcher.find()) {
+                // A single resource cannot safely populate multiple path parameters.
+                continue;
+            }
+
+            List<GraphNode> accessedResources = graph.getOutgoingRelationships(endpoint)
+                    .stream()
+                    .filter(edge -> edge.relationship() == RelationshipType.ACCESSES)
+                    .map(graph::getTarget)
+                    .filter(resource -> resource.type() == NodeType.RESOURCE)
+                    .toList();
+            if (hasPathParameter && accessedResources.isEmpty()) {
+                continue;
+            }
+            List<GraphNode> parameterResources = hasPathParameter
+                    ? accessedResources : java.util.Collections.singletonList(null);
+
             // Identify identities that lack the required role.
             for (GraphNode identity : nodes) {
-
                 if (identity.type() != NodeType.IDENTITY) {
                     continue;
                 }
 
                 boolean hasRequiredRole = requiredRoles.stream()
-                        .anyMatch(role ->
-                                hasRole(graph, identity, role.name()));
-
+                        .anyMatch(role -> hasRole(graph, identity, role.name()));
                 if (hasRequiredRole) {
                     continue;
                 }
 
-                String testId = "BFLA-"
-                        + identity.id() + "-"
-                        + endpointId.replace(":", "-")
-                                .replace("/", "-");
+                for (GraphNode parameterResource : parameterResources) {
+                    String executablePath = hasPathParameter
+                            ? path.replace(parameter, resourceId(parameterResource))
+                            : path;
+                    String resourceSuffix = parameterResource == null
+                            ? "" : "-" + parameterResource.id();
+                    String testId = "BFLA-" + identity.id() + "-"
+                            + endpointId.replace(":", "-").replace("/", "-")
+                            + resourceSuffix.replaceAll("[^A-Za-z0-9-]", "-");
 
-                String precondition = path.contains("{id}")
-                        ? "Requires an existing resource ID; resolve before execution"
-                        : null;
-
-                testCases.add(new SecurityTestCase(
-                        testId,
-                        "BFLA",
-                        identity.id(),
-                        method,
-                        path,
-                        "authorization-policy",
-                        identity.name()
-                                + " attempts to access an endpoint requiring "
-                                + requiredRoles.stream()
-                                        .map(GraphNode::name)
-                                        .collect(Collectors.joining(", ")),
-                        403,
-                        null,
-                        precondition,
-                        null
-                ));
+                    testCases.add(new SecurityTestCase(
+                            testId,
+                            "BFLA",
+                            identity.id(),
+                            method,
+                            executablePath,
+                            parameterResource == null
+                                    ? "authorization-policy" : parameterResource.id(),
+                            identity.name()
+                                    + " attempts to access an endpoint requiring "
+                                    + requiredRoles.stream()
+                                            .map(GraphNode::name)
+                                            .collect(Collectors.joining(", ")),
+                            403
+                    ));
+                }
             }
         }
     }
