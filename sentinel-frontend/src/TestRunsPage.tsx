@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   Play, Loader2, CheckCircle2, XCircle, AlertCircle,
   ShieldCheck, Workflow, AlertTriangle,
@@ -15,6 +15,15 @@ interface SecurityTestCase {
   targetResource: string
   description: string
   expectedStatus: number
+  precondition?: string | null
+  requestBody?: string | null
+}
+
+interface StrategyGenerationResult {
+  strategy: string
+  generatedTestCount: number
+  generationTimeMillis: number
+  testCases: SecurityTestCase[]
 }
 
 interface TestExecutionResult {
@@ -27,6 +36,32 @@ interface TestExecutionResult {
   responseBody: string
   executedAt: string
 }
+interface ExecutionHistoryItem {
+  id: number
+  runId: string
+  testId: string
+  testType: string
+  identity: string
+  endpoint: string
+  expectedStatus: number
+  actualStatus: number
+  passed: boolean
+  executedAt: string
+}
+
+interface GenericWorkflowResult {
+  scenarioId: string
+  scenarioName: string
+  identity: string
+  initialState: string
+  finalState: string
+  expectedFinalState: string
+  invariantPreserved: boolean
+  passed: boolean
+  steps: TestExecutionResult[]
+  executedAt: string
+}
+
 interface StatefulResult {
   scenarioId: string
   scenarioName: string
@@ -91,6 +126,35 @@ function TestRunsPage({ endpoints }: TestRunsPageProps) {
   const [statefulExecuting, setStatefulExecuting] = useState(false)
   const [error, setError] = useState('')
   const [successMessage, setSuccessMessage] = useState('')
+  const [history, setHistory] = useState<ExecutionHistoryItem[]>([])
+  const [workflowScenario, setWorkflowScenario] = useState(JSON.stringify({
+    scenarioId: 'WF-INVOICE-001', scenarioName: 'Customer attempts unauthorized invoice approval',
+    identity: 'user-a', stateEndpoint: '/api/invoices/101', stateJsonPointer: '/status',
+    expectedInitialState: 'PENDING', expectedFinalState: 'PENDING',
+    steps: [{ testId: 'WF-INVOICE-001-APPROVE', method: 'POST', endpoint: '/api/invoices/101/approve', requestBody: null, expectedStatus: 403, description: 'Customer attempts an administrator-only approval' }],
+  }, null, 2))
+  const [genericWorkflowResult, setGenericWorkflowResult] = useState<GenericWorkflowResult | null>(null)
+  const [genericWorkflowFindings, setGenericWorkflowFindings] = useState<SecurityFinding[]>([])
+  const [strategyResults, setStrategyResults] = useState<StrategyGenerationResult[]>([])
+  const [customDefinition, setCustomDefinition] = useState(JSON.stringify({
+    identities: [{ id: 'user-a', name: 'User A', description: 'Customer identity' }, { id: 'user-b', name: 'User B', description: 'Customer identity' }, { id: 'admin', name: 'Administrator', description: 'Privileged identity' }],
+    roles: [{ id: 'customer', name: 'CUSTOMER', description: 'Customer role' }, { id: 'administrator', name: 'ADMIN', description: 'Administrator role' }],
+    resources: [{ id: 'invoice-101', name: 'Invoice 101', description: 'Invoice owned by User A' }, { id: 'invoice-202', name: 'Invoice 202', description: 'Invoice owned by User B' }],
+    identityRoles: [{ identityId: 'user-a', roleId: 'customer' }, { identityId: 'user-b', roleId: 'customer' }, { identityId: 'admin', roleId: 'administrator' }],
+    ownerships: [{ identityId: 'user-a', resourceId: 'invoice-101' }, { identityId: 'user-b', resourceId: 'invoice-202' }],
+    endpointAccesses: [{ endpointId: 'GET:/api/invoices/{id}', resourceId: 'invoice-101' }, { endpointId: 'GET:/api/invoices/{id}', resourceId: 'invoice-202' }, { endpointId: 'POST:/api/invoices/{id}/approve', resourceId: 'invoice-101' }],
+    endpointRoleRequirements: [{ endpointId: 'POST:/api/invoices/{id}/approve', roleId: 'administrator' }],
+    endpoints: [{ path: '/api/invoices/{id}', method: 'GET', operationId: 'getInvoice', summary: 'Get invoice', tags: ['invoices'], parameterCount: 1, requestBodyRequired: false }, { path: '/api/invoices/{id}/approve', method: 'POST', operationId: 'approveInvoice', summary: 'Approve invoice', tags: ['invoices'], parameterCount: 1, requestBodyRequired: false }],
+    workflowStates: [{ id: 'pending', name: 'PENDING', description: 'Awaiting approval' }, { id: 'approved', name: 'APPROVED', description: 'Approved invoice' }],
+    workflowTransitions: [{ fromStateId: 'pending', toStateId: 'approved' }],
+    endpointWorkflowPolicies: [{ endpointId: 'POST:/api/invoices/{id}/approve', requiredStateId: 'pending', resultingStateId: 'approved' }],
+  }, null, 2))
+
+  useEffect(() => {
+    api.get<ExecutionHistoryItem[]>('/tests/history')
+      .then(response => setHistory(response.data))
+      .catch(() => setError('Unable to load recent execution history.'))
+  }, [])
 
   const approvalStep = statefulResult?.steps.find(
     (step) => step.testId === 'BL-001-APPROVE'
@@ -125,6 +189,51 @@ try {
     }
   }
 
+  const generateStrategySets = async () => {
+    try {
+      setLoading(true)
+      setError('')
+      setStrategyResults([])
+      const definition = JSON.parse(customDefinition)
+      const response = await api.post<StrategyGenerationResult[]>('/tests/generate/strategies', {
+        definition,
+        strategies: ['RULE_BASED', 'GRAPH_GUIDED', 'HYBRID'],
+      })
+      setStrategyResults(response.data)
+      setSuccessMessage('Strategy generation comparison completed. These are generated test sets, not detection metrics.')
+    } catch (err) {
+      setError(err instanceof SyntaxError
+        ? 'The security model must be valid JSON.'
+        : getRequestErrorMessage(err, 'Unable to compare test generation strategies.'))
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const generateConfigurableTests = async () => {
+    try {
+      setLoading(true)
+      setError('')
+      setSuccessMessage('')
+      setResults([])
+      setStatefulResult(null)
+      setStatefulFindings([])
+      const definition = JSON.parse(customDefinition)
+      const response = await api.post<SecurityTestCase[]>(
+        '/tests/generate/configurable',
+        definition,
+      )
+      setTestCases(response.data)
+      setSuccessMessage(`${response.data.length} configurable security test cases generated.`)
+    } catch (err) {
+      setError(err instanceof SyntaxError
+        ? 'The security model must be valid JSON.'
+        : getRequestErrorMessage(err, 'Unable to generate tests from the configurable security model.'))
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const executeTests = async () => {
     if (testCases.length === 0) {
       setError('Generate security tests first.')
@@ -139,6 +248,8 @@ try {
 
  const response = await api.post<TestExecutionResult[]>('/tests/execute', testCases)
       setResults(response.data)
+      const historyResponse = await api.get<ExecutionHistoryItem[]>('/tests/history')
+      setHistory(historyResponse.data)
 
       const findingsResponse = await api.post<SecurityFinding[]>('/findings/detect', {
         testCases,
@@ -156,6 +267,30 @@ try {
       ))
     } finally {
       setExecuting(false)
+    }
+  }
+
+  const executeGenericWorkflow = async () => {
+    try {
+      setStatefulExecuting(true)
+      setError('')
+      setSuccessMessage('')
+      setGenericWorkflowResult(null)
+      setGenericWorkflowFindings([])
+      const scenario = JSON.parse(workflowScenario)
+      const response = await api.post<GenericWorkflowResult>('/tests/execute/workflow', scenario)
+      setGenericWorkflowResult(response.data)
+      const findingResponse = await api.post<SecurityFinding[]>('/findings/detect/workflow', response.data)
+      setGenericWorkflowFindings(findingResponse.data)
+      setSuccessMessage(findingResponse.data.length > 0
+        ? `${findingResponse.data.length} generic workflow finding(s) detected and persisted.`
+        : 'Generic workflow completed. No business-logic invariant violation was detected.')
+    } catch (err) {
+      setError(err instanceof SyntaxError
+        ? 'The workflow scenario must be valid JSON.'
+        : getRequestErrorMessage(err, 'Unable to execute the generic workflow scenario.'))
+    } finally {
+      setStatefulExecuting(false)
     }
   }
 
@@ -218,7 +353,23 @@ try {
           </button>
         </div>
       </div>
- {error && (
+ <section className="rounded-xl border border-white/10 bg-[#111116] p-6">\n        <h2 className="font-semibold text-white">Generate from a configurable security model</h2>\n        <p className="mt-2 text-sm text-gray-400">Define identities, roles, resources, ownership and endpoint policies. Configure matching target credentials before execution.</p>\n        <textarea value={customDefinition} onChange={(event) => setCustomDefinition(event.target.value)} rows={16} spellCheck={false} aria-label="Configurable test generation JSON" className="mt-4 w-full rounded-lg border border-white/10 bg-black/30 p-3 font-mono text-xs text-gray-200 outline-none focus:border-violet-500" />\n        <button onClick={generateConfigurableTests} disabled={loading} className="mt-3 rounded-lg border border-violet-500/40 px-4 py-2 text-sm text-violet-300 hover:bg-violet-500/10 disabled:opacity-50">Generate From Custom Model</button>
+        <button onClick={generateStrategySets} disabled={loading}
+          className="ml-3 mt-3 rounded-lg border border-blue-500/40 px-4 py-2 text-sm text-blue-300 hover:bg-blue-500/10 disabled:opacity-50">
+          Compare Generation Strategies
+        </button>
+        {strategyResults.length > 0 && (
+          <div className="mt-5 grid gap-3 md:grid-cols-3">
+            {strategyResults.map(result => (
+              <div key={result.strategy} className="rounded-lg border border-white/10 p-4">
+                <p className="font-semibold text-white">{result.strategy.replace('_', ' ')}</p>
+                <p className="mt-2 text-2xl font-semibold text-violet-300">{result.generatedTestCount}</p>
+                <p className="text-xs text-gray-500">generated tests</p>
+                <p className="mt-2 text-xs text-gray-400">{result.generationTimeMillis} ms</p>
+              </div>
+            ))}
+          </div>
+        )}\n      </section>\n\n {error && (
         <div role="alert" className="flex items-start gap-2 rounded-lg bg-red-950 p-3 text-red-300">
           <AlertCircle className="mt-0.5 shrink-0" size={18} />
           <span>{error}</span>
@@ -269,11 +420,46 @@ try {
                 <p className="mt-2 text-xs text-gray-400">
                   Expected HTTP status: {test.expectedStatus}
                 </p>
+                {test.precondition && <p className="mt-1 text-xs text-amber-400">Precondition: {test.precondition}</p>}
               </div>
             ))}
           </div>
         )}
       </section>
+<section className="rounded-xl border border-white/10 bg-[#111116] p-6">
+        <div className="flex items-center gap-2">
+          <Workflow className="text-violet-400" size={20} />
+          <h2 className="font-semibold text-white">Configurable workflow testing</h2>
+        </div>
+        <p className="mt-2 text-sm text-gray-400">
+          Execute an operator-defined sequence, read resource state before and after it, and check the expected final-state invariant. Configure identity credentials and the target host first.
+        </p>
+        <textarea value={workflowScenario} onChange={event => setWorkflowScenario(event.target.value)}
+          rows={14} spellCheck={false} aria-label="Workflow scenario JSON"
+          className="mt-4 w-full rounded-lg border border-white/10 bg-black/30 p-3 font-mono text-xs text-gray-200 outline-none focus:border-violet-500" />
+        <button onClick={executeGenericWorkflow} disabled={statefulExecuting}
+          className="mt-3 rounded-lg border border-violet-500/40 px-4 py-2 text-sm text-violet-300 hover:bg-violet-500/10 disabled:opacity-50">
+          Execute Configurable Workflow
+        </button>
+        {genericWorkflowResult && (
+          <div className="mt-5 rounded-lg border border-white/10 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="font-medium text-white">{genericWorkflowResult.scenarioName}</p>
+              <span className={genericWorkflowResult.invariantPreserved ? 'text-emerald-400' : 'text-red-400'}>
+                {genericWorkflowResult.invariantPreserved ? 'Invariant preserved' : 'Invariant violated'}
+              </span>
+            </div>
+            <p className="mt-2 text-sm text-gray-400">
+              Initial: {genericWorkflowResult.initialState} · Final: {genericWorkflowResult.finalState} · Expected: {genericWorkflowResult.expectedFinalState}
+            </p>
+            <p className="mt-2 text-xs text-gray-500">{genericWorkflowResult.steps.length} HTTP steps executed</p>
+            {genericWorkflowFindings.map(finding => (
+              <p key={finding.findingId} className="mt-3 text-sm text-red-300">{finding.findingId}: {finding.description}</p>
+            ))}
+          </div>
+        )}
+      </section>
+
 <section className="rounded-xl border border-white/10 bg-[#111116] p-6">
         <div className="flex items-center gap-2">
           <Workflow className="text-emerald-400" size={20} />
@@ -403,6 +589,34 @@ try {
               )}
             </div>
  </div>
+        )}
+      </section>
+
+      <section className="rounded-xl border border-white/10 bg-[#111116] p-6">
+        <h2 className="font-semibold text-white">Recent execution history</h2>
+        <p className="mt-1 text-xs text-gray-500">Latest persisted HTTP test executions (up to 200 records).</p>
+        {history.length === 0 ? (
+          <p className="mt-4 text-sm text-gray-500">No persisted executions yet.</p>
+        ) : (
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="text-xs text-gray-500"><tr>
+                <th className="pb-3">Test</th><th className="pb-3">Identity</th>
+                <th className="pb-3">Endpoint</th><th className="pb-3">HTTP</th>
+                <th className="pb-3">Result</th><th className="pb-3">Executed</th>
+              </tr></thead>
+              <tbody>{history.map(item => (
+                <tr key={item.id} className="border-t border-white/10">
+                  <td className="py-3 text-gray-200">{item.testId}</td>
+                  <td className="py-3 text-gray-400">{item.identity}</td>
+                  <td className="py-3 font-mono text-xs text-gray-400">{item.endpoint}</td>
+                  <td className="py-3 text-gray-400">{item.expectedStatus} / {item.actualStatus}</td>
+                  <td className={item.passed ? 'py-3 text-emerald-400' : 'py-3 text-red-400'}>{item.passed ? 'Passed' : 'Failed'}</td>
+                  <td className="py-3 text-xs text-gray-500">{new Date(item.executedAt).toLocaleString()}</td>
+                </tr>
+              ))}</tbody>
+            </table>
+          </div>
         )}
       </section>
 

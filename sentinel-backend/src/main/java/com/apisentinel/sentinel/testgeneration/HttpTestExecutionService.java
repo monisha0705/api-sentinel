@@ -3,6 +3,8 @@ package com.apisentinel.sentinel.testgeneration;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.net.URI;
@@ -13,16 +15,26 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Base64;
+import java.util.Locale;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
 public class HttpTestExecutionService {
 
+    private static final Set<String> ALLOWED_METHODS = Set.of(
+            "GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"
+    );
+
     private final HttpClient httpClient;
     private final ObjectMapper objectMapper;
+    private Environment environment;
 
     @Value("${sentinel.target.base-url:http://127.0.0.1:8081}")
     private String targetBaseUrl;
+
+    @Value("${sentinel.target.allowed-hosts:127.0.0.1,localhost}")
+    private String allowedTargetHosts = "127.0.0.1,localhost";
 
     @Value("${sentinel.credentials.alice:}")
     private String alicePassword;
@@ -53,6 +65,16 @@ public class HttpTestExecutionService {
         }
 
         try {
+            String method = testCase.method() == null
+                    ? ""
+                    : testCase.method().toUpperCase(Locale.ROOT);
+
+            if (!ALLOWED_METHODS.contains(method)) {
+                throw new IllegalArgumentException(
+                        "Unsupported HTTP method for security testing: " + method
+                );
+            }
+
             String endpoint = testCase.endpoint();
 
             if (endpoint == null || !endpoint.startsWith("/")
@@ -87,7 +109,7 @@ public class HttpTestExecutionService {
 
             HttpResponse<String> response = sendRequest(
                     targetUsername,
-                    testCase.method(),
+                    method,
                     endpoint,
                     password,
                     testCase.requestBody()
@@ -122,8 +144,17 @@ public class HttpTestExecutionService {
         }
     }
 
+    @Autowired
+    public void setEnvironment(Environment environment) {
+        this.environment = environment;
+    }
+
     private String getPassword(String identity) {
-        return switch (identity.toLowerCase()) {
+        String configured = configuredIdentityProperty(identity, "password");
+        if (configured != null) {
+            return configured;
+        }
+        return switch (identity.toLowerCase(Locale.ROOT)) {
             case "alice" -> alicePassword;
             case "bob" -> bobPassword;
             case "admin" -> adminPassword;
@@ -134,7 +165,14 @@ public class HttpTestExecutionService {
     }
 
     private String getTargetUsername(String identity) {
-        return switch (identity.toLowerCase()) {
+        String configured = configuredIdentityProperty(identity, "username");
+        if (configured != null && !configured.isBlank()) {
+            return configured;
+        }
+        if (!Set.of("alice", "bob", "admin").contains(identity.toLowerCase(Locale.ROOT))) {
+            return identity;
+        }
+        return switch (identity.toLowerCase(Locale.ROOT)) {
             case "alice" -> "sentinel_alice";
             case "bob" -> "sentinel_bob";
             case "admin" -> "sentinel_admin";
@@ -142,6 +180,16 @@ public class HttpTestExecutionService {
                     "Unsupported benchmark identity: " + identity
             );
         };
+    }
+
+    private String configuredIdentityProperty(String identity, String field) {
+        if (environment == null || identity == null
+                || !identity.matches("[A-Za-z0-9_.-]{1,100}")) {
+            return null;
+        }
+        return environment.getProperty(
+                "sentinel.credentials.identities." + identity + "." + field
+        );
     }
 
     private UUID createPaymentAndResolveId(
@@ -222,6 +270,18 @@ public class HttpTestExecutionService {
                 || baseUri.getFragment() != null) {
             throw new IllegalStateException(
                     "Target base URL must be an HTTP(S) URL without user info, query, or fragment"
+            );
+        }
+
+        String configuredHost = baseUri.getHost().toLowerCase(Locale.ROOT);
+        boolean hostAllowed = java.util.Arrays.stream(
+                        allowedTargetHosts == null ? new String[0] : allowedTargetHosts.split(","))
+                .map(String::trim)
+                .filter(host -> !host.isEmpty())
+                .anyMatch(host -> host.equalsIgnoreCase(configuredHost));
+        if (!hostAllowed) {
+            throw new IllegalStateException(
+                    "Configured target host is not allowlisted. Add it to sentinel.target.allowed-hosts only for an authorized target."
             );
         }
 

@@ -54,6 +54,19 @@ function SecurityGraphPage({ endpoints }: SecurityGraphPageProps) {
   const [error, setError] = useState('')
   const [graphInfo, setGraphInfo] =
     useState<SecurityGraphResponse | null>(null)
+  const [definition, setDefinition] = useState(JSON.stringify({
+    identities: [{ id: 'user-a', name: 'User A', description: 'Customer identity' }, { id: 'user-b', name: 'User B', description: 'Customer identity' }, { id: 'admin', name: 'Administrator', description: 'Privileged identity' }],
+    roles: [{ id: 'customer', name: 'CUSTOMER', description: 'Customer role' }, { id: 'administrator', name: 'ADMIN', description: 'Administrator role' }],
+    resources: [{ id: 'invoice-101', name: 'Invoice 101', description: 'Invoice owned by User A' }, { id: 'invoice-202', name: 'Invoice 202', description: 'Invoice owned by User B' }],
+    identityRoles: [{ identityId: 'user-a', roleId: 'customer' }, { identityId: 'user-b', roleId: 'customer' }, { identityId: 'admin', roleId: 'administrator' }],
+    ownerships: [{ identityId: 'user-a', resourceId: 'invoice-101' }, { identityId: 'user-b', resourceId: 'invoice-202' }],
+    endpointAccesses: [{ endpointId: 'GET:/api/invoices/{id}', resourceId: 'invoice-101' }, { endpointId: 'GET:/api/invoices/{id}', resourceId: 'invoice-202' }, { endpointId: 'POST:/api/invoices/{id}/approve', resourceId: 'invoice-101' }],
+    endpointRoleRequirements: [{ endpointId: 'POST:/api/invoices/{id}/approve', roleId: 'administrator' }],
+    endpoints: [{ path: '/api/invoices/{id}', method: 'GET', operationId: 'getInvoice', summary: 'Get invoice', tags: ['invoices'], parameterCount: 1, requestBodyRequired: false }, { path: '/api/invoices/{id}/approve', method: 'POST', operationId: 'approveInvoice', summary: 'Approve invoice', tags: ['invoices'], parameterCount: 1, requestBodyRequired: false }],
+    workflowStates: [{ id: 'pending', name: 'PENDING', description: 'Awaiting approval' }, { id: 'approved', name: 'APPROVED', description: 'Approved invoice' }],
+    workflowTransitions: [{ fromStateId: 'pending', toStateId: 'approved' }],
+    endpointWorkflowPolicies: [{ endpointId: 'POST:/api/invoices/{id}/approve', requiredStateId: 'pending', resultingStateId: 'approved' }],
+  }, null, 2))
 
   // Build graph using the Spring Boot backend
   const buildGraph = async () => {
@@ -130,6 +143,42 @@ function SecurityGraphPage({ endpoints }: SecurityGraphPageProps) {
     }
   }
 
+  const buildConfigurableGraph = async () => {
+    try {
+      setLoading(true)
+      setError('')
+      const parsed = JSON.parse(definition)
+      const response = await api.post<SecurityGraphResponse>(
+        '/graph/build/configurable',
+        parsed,
+      )
+      const graph = response.data
+      setGraphInfo(graph)
+      const columns: Record<string, number> = {
+        IDENTITY: 0, ROLE: 300, RESOURCE: 600, ENDPOINT: 900, WORKFLOW_STATE: 1200,
+      }
+      setNodes(graph.nodes.map((node, index) => ({
+        id: node.id,
+        position: { x: columns[node.type] ?? 0, y: index * 110 },
+        data: { label: `${node.type}: ${node.name}` },
+        style: {
+          background: '#1e293b', color: '#ffffff', border: '1px solid #475569',
+          borderRadius: '8px', padding: '12px', width: 220,
+        },
+      })))
+      setEdges(graph.relationships.map((edge, index) => ({
+        id: `edge-${index}`, source: edge.source, target: edge.target,
+        label: edge.relationship, style: { stroke: '#64748b' },
+      })))
+    } catch (err) {
+      setError(err instanceof SyntaxError
+        ? 'The security model must be valid JSON.'
+        : 'Unable to build the configurable graph. Check IDs and relationship references.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
   // Security Graph page interface
   return (
     <div className="space-y-6">
@@ -168,6 +217,28 @@ function SecurityGraphPage({ endpoints }: SecurityGraphPageProps) {
           {error}
         </div>
       )}
+
+      <div className="rounded-xl border border-white/10 bg-[#111116] p-5">
+        <h2 className="font-semibold text-white">Configurable security model</h2>
+        <p className="mt-1 text-xs text-gray-500">
+          Define identities, roles, resources, ownership and endpoint policies. IDs in relationships must match the declared entities.
+        </p>
+        <textarea
+          value={definition}
+          onChange={(event) => setDefinition(event.target.value)}
+          rows={18}
+          spellCheck={false}
+          aria-label="Configurable security graph JSON"
+          className="mt-4 w-full rounded-lg border border-white/10 bg-black/30 p-3 font-mono text-xs text-gray-200 outline-none focus:border-violet-500"
+        />
+        <button
+          onClick={buildConfigurableGraph}
+          disabled={loading}
+          className="mt-3 rounded-lg border border-violet-500/40 px-4 py-2 text-sm text-violet-300 hover:bg-violet-500/10 disabled:opacity-50"
+        >
+          Build Configurable Graph
+        </button>
+      </div>
 
       {/* Graph statistics */}
       {graphInfo && (

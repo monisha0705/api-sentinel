@@ -60,23 +60,24 @@ It is responsible for processing API specifications, constructing security model
 
 - OpenAPI specification upload and parsing.
 - API endpoint and operation processing.
-- Security graph construction.
-- Rule-based security test generation.
+- Benchmark security graph construction.
+- Configurable security graph construction from explicit identity, role, resource, ownership, endpoint-access and role-requirement definitions.
+- Rule-based security test generation from benchmark or caller-supplied graph models.
 - HTTP request execution.
 - Stateful test execution.
 - Response and observable state validation.
 - Security finding detection.
 - Finding persistence and retrieval.
+- Deterministic research metric calculation (confusion matrix, precision, recall, F1 and accuracy) from independently labelled results.
 
 **Planned extensions:**
 
 - Complete project and target management.
-- Configurable identity and role management.
-- Persistent ownership and authorization policy configuration.
+- Persistent identity, role, ownership and authorization policy management (the current configurable graph is request-supplied and not yet persisted).
 - General-purpose workflow modelling.
 - Advanced graph-guided test exploration and prioritization.
-- Reproducible experiment orchestration.
-- Automated research reporting and export.
+- Automated execution of comparable RULE_BASED, GRAPH_GUIDED and HYBRID experiments.
+- Persisted ground-truth benchmark management and research reporting/export.
 
 ### 3.2 Sentinel Bank — Benchmark Application
 
@@ -656,22 +657,22 @@ The project distinguishes between implemented functionality and planned research
 |---|---|
 | Spring Boot scanner foundation | Implemented |
 | OpenAPI upload and parsing | Implemented |
-| Security graph construction | Implemented |
-| Rule-based BOLA/BFLA test generation | Implemented |
+| Benchmark and configurable security graph construction | Implemented |
+| Graph-guided BOLA/BFLA test generation from explicit relationships | Implemented |
 | HTTP request execution | Implemented |
-| Stateful payment test execution | Implemented |
+| Stateful payment test execution | Implemented |\n| Configurable sequential workflow execution and pre/post state invariant checking | Implemented |
 | Response and state validation | Implemented |
 | Finding detection | Implemented |
 | Finding persistence | Implemented |
 | Findings retrieval | Implemented |
 | Sentinel Bank payment workflow | Implemented |
 | Secure/vulnerable benchmark configuration | Implemented |
-| React frontend | Implemented foundation |
-| Advanced graph-guided generation | Planned extension |
+| React frontend for specification, graph, test, findings and metric workflows | Implemented |
+| Multi-hop graph traversal, workflow path exploration and test prioritization | Planned extension |
 | RULE_BASED / GRAPH_GUIDED / HYBRID comparison | Planned research extension |
 | Complete project and target management | Planned extension |
-| General-purpose identity and policy modelling | Planned extension |
-| Research experiment orchestration | Planned extension |
+| Explicit configurable identity, role, ownership, endpoint policy and workflow state modelling | Implemented; automatic policy inference is not implemented |\n| Generic stateful workflow execution and invariant checking | Planned extension |
+| Research metrics calculation from externally supplied labelled results | Implemented; experiment orchestration and strategy comparison remain planned |
 | Automated research reporting | Planned extension |
 
 **Status note:** Implemented means the functionality has been developed and verified in the current project. Planned means it is part of the intended architecture but is not yet established as implemented functionality.
@@ -762,4 +763,4 @@ The architecture is intended to evolve alongside the implementation. All researc
 
 ---
 
-**Architecture Status:** Core security testing pipeline implemented; advanced graph-guided research capabilities and broader platform functionality remain under development.
+**Architecture Status:** Core scanner, configurable security graph (including workflow states, transitions, and endpoint state policies), graph-guided BOLA/BFLA generation, configurable sequential workflow execution, stateful benchmark workflow, execution history, findings, and frontend workflows implemented. Multi-hop workflow exploration, experiment orchestration, and broader platform management remain under development.

@@ -43,6 +43,10 @@ class GraphGuidedTestGeneratorTest {
                 "account-204", NodeType.RESOURCE, "Bob Account"
         );
 
+        GraphNode paymentResource = node(
+                "payment-501", NodeType.RESOURCE, "Payment 501"
+        );
+
         // Account endpoint
         GraphNode accountsEndpoint = node(
                 "GET:/api/accounts/{id}",
@@ -79,11 +83,16 @@ class GraphGuidedTestGeneratorTest {
                 RelationshipType.ACCESSES
         );
 
-        // Approval endpoint requires ADMIN
+        // Approval endpoint requires ADMIN and operates on payment resources.
         addRelationship(
                 approvalEndpoint,
                 administrator,
                 RelationshipType.REQUIRES_ROLE
+        );
+        addRelationship(
+                approvalEndpoint,
+                paymentResource,
+                RelationshipType.ACCESSES
         );
     }
 
@@ -109,6 +118,46 @@ class GraphGuidedTestGeneratorTest {
                         && test.endpoint().equals("/api/accounts/203")
                         && test.targetResource().equals("account-203")
         ));
+    }
+
+    @Test
+    void shouldSupportNamedPathParametersAndKeepEndpointTestIdsUnique() {
+        GraphNode alternateEndpoint = node(
+                "GET:/api/customer-accounts/{accountId}",
+                NodeType.ENDPOINT,
+                "Get customer account"
+        );
+
+        addRelationship(
+                alternateEndpoint,
+                node("account-203", NodeType.RESOURCE, "Alice Account"),
+                RelationshipType.ACCESSES
+        );
+        addRelationship(
+                alternateEndpoint,
+                node("account-204", NodeType.RESOURCE, "Bob Account"),
+                RelationshipType.ACCESSES
+        );
+
+        List<SecurityTestCase> tests = generator.generateTests(graph);
+
+        List<SecurityTestCase> aliceCrossAccountTests = tests.stream()
+                .filter(test -> test.testType().equals("BOLA"))
+                .filter(test -> test.identity().equals("alice"))
+                .filter(test -> test.targetResource().equals("account-204"))
+                .toList();
+
+        assertEquals(2, aliceCrossAccountTests.size());
+        assertTrue(aliceCrossAccountTests.stream().anyMatch(test ->
+                test.endpoint().equals("/api/customer-accounts/204")
+        ));
+        assertEquals(
+                2,
+                aliceCrossAccountTests.stream()
+                        .map(SecurityTestCase::testId)
+                        .distinct()
+                        .count()
+        );
     }
 
     @Test
@@ -176,7 +225,7 @@ class GraphGuidedTestGeneratorTest {
                         && test.identity().equals("alice")
                         && test.method().equals("POST")
                         && test.endpoint().equals(
-                                "/api/payments/{id}/approve"
+                                "/api/payments/501/approve"
                         )
                         && test.expectedStatus() == 403
         ));
@@ -192,7 +241,7 @@ class GraphGuidedTestGeneratorTest {
                         && test.identity().equals("bob")
                         && test.method().equals("POST")
                         && test.endpoint().equals(
-                                "/api/payments/{id}/approve"
+                                "/api/payments/501/approve"
                         )
                         && test.expectedStatus() == 403
         ));
@@ -207,6 +256,44 @@ class GraphGuidedTestGeneratorTest {
                 test.testType().equals("BFLA")
                         && test.identity().equals("admin")
         ));
+    }
+
+    @Test
+    void shouldGenerateBolaForCustomRoleNamesWithoutCustomerAssumption() {
+        SecurityGraph custom = new SecurityGraph();
+        GraphNode editorRole = node("role-editor", NodeType.ROLE, "EDITOR");
+        GraphNode userA = node("user-a", NodeType.IDENTITY, "User A");
+        GraphNode userB = node("user-b", NodeType.IDENTITY, "User B");
+        GraphNode docA = node("doc-a", NodeType.RESOURCE, "Document A");
+        GraphNode docB = node("doc-b", NodeType.RESOURCE, "Document B");
+        GraphNode endpoint = node(
+                "GET:/api/documents/{documentId}",
+                NodeType.ENDPOINT,
+                "Get document"
+        );
+
+        custom.addRelationship(userA, editorRole,
+                new GraphEdge(RelationshipType.HAS_ROLE, ""));
+        custom.addRelationship(userB, editorRole,
+                new GraphEdge(RelationshipType.HAS_ROLE, ""));
+        custom.addRelationship(userA, docA,
+                new GraphEdge(RelationshipType.OWNS, ""));
+        custom.addRelationship(userB, docB,
+                new GraphEdge(RelationshipType.OWNS, ""));
+        custom.addRelationship(endpoint, docA,
+                new GraphEdge(RelationshipType.ACCESSES, ""));
+        custom.addRelationship(endpoint, docB,
+                new GraphEdge(RelationshipType.ACCESSES, ""));
+
+        List<SecurityTestCase> tests = generator.generateTests(custom);
+
+        assertEquals(2, tests.stream()
+                .filter(test -> test.testType().equals("BOLA"))
+                .count());
+        assertTrue(tests.stream().anyMatch(test ->
+                test.identity().equals("user-a")
+                        && test.targetResource().equals("doc-b")
+                        && test.endpoint().equals("/api/documents/b")));
     }
 
     private GraphNode node(

@@ -8,6 +8,7 @@ import com.apisentinel.sentinel.finding.SecurityFindingEntity;
 import com.apisentinel.sentinel.testgeneration.SecurityTestCase;
 import com.apisentinel.sentinel.testgeneration.TestExecutionResult;
 import com.apisentinel.sentinel.testgeneration.StatefulPaymentTestExecutionService;
+import com.apisentinel.sentinel.testgeneration.WorkflowTestExecutionService;
 
 import org.springframework.web.bind.annotation.*;
 
@@ -51,6 +52,15 @@ public class FindingController {
 
         persistenceService.saveFindings(findings);
 
+        return findings;
+    }
+
+
+    @PostMapping("/detect/workflow")
+    public List<SecurityFinding> detectWorkflowFinding(
+            @RequestBody WorkflowTestExecutionService.WorkflowExecutionResult result) {
+        List<SecurityFinding> findings = detectionService.detectWorkflowFinding(result);
+        persistenceService.saveFindings(findings);
         return findings;
     }
 

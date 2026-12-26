@@ -96,24 +96,26 @@ The current implementation provides the following capabilities.
 
 ### Security graph construction
 
-- Represent benchmark identities and roles.
-- Represent resources and API endpoints.
-- Construct security-related relationships.
-- Provide a graph representation for security testing.
+- Build the original Sentinel Bank benchmark graph.
+- Build configurable graphs from caller-supplied identities, roles, resources, ownerships, endpoint-resource access relationships, and endpoint role requirements.
+- Validate duplicate identifiers, missing references, endpoint methods, and endpoint paths.\n- Represent workflow states, valid state transitions, endpoint preconditions, and resulting states.
+- Visualize both benchmark and configurable graphs in the frontend.
 
-The current graph is benchmark-specific: it uses the synthetic Alice, Bob, and Admin identities, fixed benchmark account ownership, and endpoint-path heuristics. It does not yet infer arbitrary authorization policies from an uploaded OpenAPI document.
+The configurable graph is an explicit security model supplied by the operator. OpenAPI parsing extracts endpoint structure; it does not automatically infer ownership or authorization policy from an arbitrary specification.
 
 ### Security test generation
 
-- Generate BOLA test cases.
-- Generate BFLA test cases.
-- Use benchmark identities and security relationships to construct test scenarios.
+- Generate BOLA tests from cross-identity resource ownership and endpoint access relationships.
+- Generate BFLA tests from endpoint role requirements and identities that lack the required role.
+- Resolve a single endpoint path parameter from an associated resource identifier so generated requests use concrete paths.
+- Support custom identity and role names without requiring Alice, Bob, or a CUSTOMER role.
 
 ### HTTP execution
 
-- Execute generated test cases against the configured target.
-- Use the corresponding benchmark identity credentials.
-- Capture observed HTTP behavior.
+- Execute generated test cases against the configured target host.
+- Use benchmark credentials or per-identity credentials configured outside the graph model.
+- Capture observed HTTP status, response evidence, and execution time.\n- Persist recent HTTP test execution records with run identifiers and expose the latest 200 records.
+- Keep endpoint requests on the configured target host and apply request timeouts.
 
 ### Stateful workflow testing
 
@@ -404,13 +406,36 @@ The following values are placeholders.
 | `API_SENTINEL_DB_PASSWORD` | Password for the `sentinel_app` database user |
 | `API_SENTINEL_ALICE_PASSWORD` | Benchmark Alice identity password |
 | `API_SENTINEL_BOB_PASSWORD` | Benchmark Bob identity password |
-| `API_SENTINEL_ADMIN_PASSWORD` | Benchmark Admin identity password |
+| `API_SENTINEL_ADMIN_PASSWORD` | Benchmark Admin identity password |\n| `SENTINEL_TARGET_ALLOWED_HOSTS` | Comma-separated exact target host allowlist (defaults to `127.0.0.1,localhost`) |
 
 Default backend port: `8080`.
 
-Default target base URL: `http://127.0.0.1:8081`.
+Default target base URL: `http://127.0.0.1:8081`.\n\nThe scanner permits only exact hosts listed in `sentinel.target.allowed-hosts` (environment variable `SENTINEL_TARGET_ALLOWED_HOSTS`). The default allowlist is `127.0.0.1,localhost`. Add a remote hostname only when you have explicit authorization to test that host; the configured endpoint path is also constrained to the configured target host.
 
 Both Spring Boot services bind to `127.0.0.1` by default for local development. The scanner limits OpenAPI uploads to 5 MB and applies HTTP connection/request timeouts. Do not expose either service publicly without adding suitable authentication, authorization, and deployment controls.
+
+### Configurable graph identities
+
+For identities supplied through `/api/v1/graph/build/configurable` and
+`/api/v1/tests/generate/configurable`, HTTP execution can use per-identity
+credentials configured in Spring properties. The identity ID must contain only
+letters, digits, underscore, dot, or hyphen.
+
+Example properties (supply values through environment variables; do not commit
+real credentials):
+
+```properties
+sentinel.credentials.identities.user-a.username=${API_SENTINEL_USER_A_USERNAME:}
+sentinel.credentials.identities.user-a.password=${API_SENTINEL_USER_A_PASSWORD:}
+sentinel.credentials.identities.user-b.username=${API_SENTINEL_USER_B_USERNAME:}
+sentinel.credentials.identities.user-b.password=${API_SENTINEL_USER_B_PASSWORD:}
+```
+
+The username defaults to the identity ID when omitted. A password is mandatory
+at execution time. Benchmark identities Alice, Bob, and Admin retain their
+existing dedicated environment variables. These credentials only configure
+authentication for the target; the security graph itself must never contain
+passwords or tokens.
 
 ### Sentinel Bank
 
@@ -540,12 +565,15 @@ The following scanner endpoints are implemented in the current backend.
 |---|---|---|
 | POST | `/api/v1/specifications/upload` | Upload and parse an OpenAPI document |
 | POST | `/api/v1/graph/build` | Build and return the benchmark security graph |
-| POST | `/api/v1/tests/generate` | Generate security test cases |
-| POST | `/api/v1/tests/execute` | Execute supplied test cases |
-| POST | `/api/v1/tests/execute/stateful` | Execute the stateful payment approval scenario |
+| POST | `/api/v1/graph/build/configurable` | Build a graph from caller-supplied identities, roles, resources, ownership and endpoint policies |
+| POST | `/api/v1/tests/generate` | Generate benchmark security test cases |
+| POST | `/api/v1/tests/generate/configurable` | Generate BOLA/BFLA cases from an explicit security graph model |
+| POST | `/api/v1/tests/execute` | Execute supplied test cases and persist execution history |\n| GET | `/api/v1/tests/history` | Retrieve the latest 200 persisted HTTP test executions |
+| POST | `/api/v1/tests/execute/stateful` | Execute the stateful payment approval benchmark scenario |\n| POST | `/api/v1/tests/execute/workflow` | Execute an operator-defined sequence and verify a resource state invariant |
 | POST | `/api/v1/findings/detect` | Detect and persist findings from execution results |
-| POST | `/api/v1/findings/detect/stateful` | Detect and persist a stateful business logic finding |
+| POST | `/api/v1/findings/detect/stateful` | Detect and persist a stateful payment business logic finding |\n| POST | `/api/v1/findings/detect/workflow` | Detect and persist a configurable workflow invariant violation |
 | GET | `/api/v1/findings` | Retrieve persisted findings |
+| POST | `/api/v1/research/metrics` | Calculate metrics for one completed labelled result set |\n| POST | `/api/v1/research/metrics/compare` | Compare multiple completed strategy prediction sets against shared ground truth |
 
 For request and response structures, see [API_CONTRACTS.md](API_CONTRACTS.md).
 
@@ -608,7 +636,7 @@ The proposed research evaluation compares three test generation strategies:
 2. `GRAPH_GUIDED`
 3. `HYBRID`
 
-The comparison should use equivalent benchmark scenarios, test identities, request budgets, and execution constraints.
+The comparison should use equivalent benchmark scenarios, test identities, request budgets, and execution constraints. A deterministic metrics endpoint is now available to calculate standard classification metrics from paired ground-truth and predicted labels. It does not create ground truth or run the experiment automatically.
 
 ### Evaluation metrics
 
@@ -663,10 +691,12 @@ The project currently has a working security testing foundation.
 | Finding persistence and retrieval | Implemented |
 | Sentinel Bank payment workflow | Implemented |
 | React frontend foundation | Implemented |
+| Explicit configurable identity, role, resource and endpoint policy graph input | Implemented API foundation |
 | Expanded workflow and policy modelling | Planned extension |
 | Advanced graph exploration and prioritization | Planned extension |
 | Complete comparison of RULE_BASED, GRAPH_GUIDED, and HYBRID | Planned research extension |
-| Research experiment orchestration | Planned extension |
+| Research metric calculation from labelled results | Implemented API foundation |
+| Research experiment orchestration and baseline strategy execution | Planned extension |
 | Automated research reporting | Planned extension |
 | Production deployment and hardening | Planned extension |
 

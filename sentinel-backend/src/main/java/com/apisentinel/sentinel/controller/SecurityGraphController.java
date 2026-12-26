@@ -2,6 +2,7 @@
 package com.apisentinel.sentinel.controller;
 
 import com.apisentinel.sentinel.dto.EndpointSummary;
+import com.apisentinel.sentinel.dto.SecurityGraphDefinition;
 import com.apisentinel.sentinel.dto.GraphEdgeResponse;
 import com.apisentinel.sentinel.dto.GraphNodeResponse;
 import com.apisentinel.sentinel.dto.SecurityGraphResponse;
@@ -30,9 +31,21 @@ public class SecurityGraphController {
             @RequestBody(required = false)
             List<EndpointSummary> endpoints) {
 
-        SecurityGraph graph =
-                graphService.buildBenchmarkGraph(endpoints);
+        SecurityGraph graph = graphService.buildBenchmarkGraph(endpoints);
+        return toResponse(graph);
+    }
 
+    /**
+     * Builds a project-defined graph without benchmark-specific identities,
+     * resource names, or endpoint-path assumptions.
+     */
+    @PostMapping("/build/configurable")
+    public ResponseEntity<SecurityGraphResponse> buildConfigurableGraph(
+            @RequestBody SecurityGraphDefinition definition) {
+        return toResponse(graphService.buildGraph(definition));
+    }
+
+    private ResponseEntity<SecurityGraphResponse> toResponse(SecurityGraph graph) {
         List<GraphNodeResponse> nodes = graph.getNodes()
                 .stream()
                 .map(this::toNodeResponse)

@@ -4,6 +4,7 @@ import SpecificationsPage, { type EndpointSummary } from './SpecificationsPage'
 import SecurityGraphPage from './SecurityGraphPage'
 import TestRunsPage from './TestRunsPage'
 import FindingsPage from './FindingsPage'
+import ResearchEvaluationPage from './ResearchEvaluationPage'
 import api from './api/client'
 
 import {
@@ -26,7 +27,13 @@ const navigation = [
   { name: 'Security Graph', icon: Network },
   { name: 'Test Runs', icon: Play },
   { name: 'Findings', icon: Bug },
+  { name: 'Research Evaluation', icon: Activity },
 ]
+
+interface ExecutionHistoryItem {
+  id: number
+  passed: boolean
+}
 
 interface SecurityFinding {
   id: number
@@ -41,10 +48,15 @@ interface SecurityFinding {
 function App() {
   const [activePage, setActivePage] = useState('Overview')
   const [findings, setFindings] = useState<SecurityFinding[]>([])
+  const [executionHistory, setExecutionHistory] = useState<ExecutionHistoryItem[]>([])
   const [endpoints, setEndpoints] = useState<EndpointSummary[]>([])
   const [backendStatus, setBackendStatus] = useState<'checking' | 'connected' | 'unavailable'>('checking')
 
   useEffect(() => {
+    api.get<ExecutionHistoryItem[]>('/tests/history')
+      .then((response) => setExecutionHistory(response.data))
+      .catch((error) => console.error('Failed to load execution history:', error))
+
     api.get<SecurityFinding[]>('/findings')
       .then((response) => setFindings(response.data))
       .catch((error) => console.error('Failed to load overview findings:', error))
@@ -183,8 +195,8 @@ function App() {
                   },
                   {
                     label: 'Tests executed',
-                    value: '—',
-                    note: 'Execution history not persisted',
+                    value: executionHistory.length.toString(),
+                    note: 'Persisted HTTP executions',
                     icon: CheckCircle2,
                     color: 'text-emerald-400',
                     bg: 'bg-emerald-400/10',
@@ -345,6 +357,8 @@ function App() {
   <TestRunsPage endpoints={endpoints} />
 ) : activePage === 'Findings' ? (
   <FindingsPage />
+) : activePage === 'Research Evaluation' ? (
+  <ResearchEvaluationPage />
 ) : (
             <section className="rounded-xl border border-white/10 bg-[#111116] p-8">
               <h3 className="text-xl font-semibold text-white">

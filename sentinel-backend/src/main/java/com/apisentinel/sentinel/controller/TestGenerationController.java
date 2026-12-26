@@ -2,6 +2,7 @@
 package com.apisentinel.sentinel.controller;
 
 import com.apisentinel.sentinel.dto.EndpointSummary;
+import com.apisentinel.sentinel.dto.SecurityGraphDefinition;
 import com.apisentinel.sentinel.graph.SecurityGraph;
 import com.apisentinel.sentinel.service.SecurityGraphService;
 import com.apisentinel.sentinel.testgeneration.GraphGuidedTestGenerator;
@@ -9,6 +10,8 @@ import com.apisentinel.sentinel.testgeneration.HttpTestExecutionService;
 import com.apisentinel.sentinel.testgeneration.SecurityTestCase;
 import com.apisentinel.sentinel.testgeneration.StatefulPaymentTestExecutionService;
 import com.apisentinel.sentinel.testgeneration.TestExecutionResult;
+import com.apisentinel.sentinel.testgeneration.TestExecutionEntity;
+import com.apisentinel.sentinel.testgeneration.TestExecutionHistoryService;
 
 import org.springframework.web.bind.annotation.*;
 
@@ -22,16 +25,19 @@ public class TestGenerationController {
     private final GraphGuidedTestGenerator testGenerator;
     private final HttpTestExecutionService executionService;
     private final StatefulPaymentTestExecutionService statefulExecutionService;
+    private final TestExecutionHistoryService historyService;
 
     public TestGenerationController(
             SecurityGraphService graphService,
             GraphGuidedTestGenerator testGenerator,
             HttpTestExecutionService executionService,
-            StatefulPaymentTestExecutionService statefulExecutionService) {
+            StatefulPaymentTestExecutionService statefulExecutionService,
+            TestExecutionHistoryService historyService) {
         this.graphService = graphService;
         this.testGenerator = testGenerator;
         this.executionService = executionService;
         this.statefulExecutionService = statefulExecutionService;
+        this.historyService = historyService;
     }
 
     @PostMapping("/generate")
@@ -43,13 +49,32 @@ public class TestGenerationController {
         return testGenerator.generateTests(graph);
     }
 
+    /**
+     * Generate BOLA/BFLA tests from a caller-supplied security graph model.
+     * The target API still requires separately configured credentials and
+     * explicit authorization before execution.
+     */
+    @PostMapping("/generate/configurable")
+    public List<SecurityTestCase> generateConfigurableTests(
+            @RequestBody SecurityGraphDefinition definition) {
+        SecurityGraph graph = graphService.buildGraph(definition);
+        return testGenerator.generateTests(graph);
+    }
+
     @PostMapping("/execute")
     public List<TestExecutionResult> executeTests(
             @RequestBody List<SecurityTestCase> testCases) {
 
-        return testCases.stream()
+        List<TestExecutionResult> results = testCases.stream()
                 .map(executionService::execute)
                 .toList();
+        historyService.saveRun(testCases, results);
+        return results;
+    }
+
+    @GetMapping("/history")
+    public List<TestExecutionEntity> getExecutionHistory() {
+        return historyService.getRecentExecutions();
     }
 
     @PostMapping("/execute/stateful")

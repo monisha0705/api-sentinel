@@ -8,5 +8,7 @@ public enum RelationshipType {
     MODIFIES,
     APPROVES,
     CREATES,
+    REQUIRES_STATE,
+    PRODUCES_STATE,
     TRANSITIONS_TO
 }

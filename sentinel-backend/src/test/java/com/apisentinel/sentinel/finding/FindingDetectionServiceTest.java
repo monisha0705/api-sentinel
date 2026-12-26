@@ -4,6 +4,7 @@ package com.apisentinel.sentinel.finding;
 import com.apisentinel.sentinel.testgeneration.SecurityTestCase;
 import com.apisentinel.sentinel.testgeneration.TestExecutionResult;
 import com.apisentinel.sentinel.testgeneration.StatefulPaymentTestExecutionService;
+import com.apisentinel.sentinel.testgeneration.WorkflowTestExecutionService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -53,6 +54,29 @@ class FindingDetectionServiceTest {
         assertEquals(200, finding.actualStatus());
         assertEquals("{\"accountId\":202}", finding.evidence());
         assertNotNull(finding.detectedAt());
+    }
+
+    @Test
+    void shouldDetectBolaForAnySuccessfulTwoHundredStatus() {
+        SecurityTestCase testCase = createTestCase(
+                "BOLA-alice-account-202", "BOLA"
+        );
+
+        for (int status : List.of(201, 204, 206)) {
+            TestExecutionResult result = createResult(
+                    "BOLA-alice-account-202", 404, status
+            );
+
+            List<SecurityFinding> findings =
+                    detectionService.detectFindings(
+                            List.of(testCase),
+                            List.of(result)
+                    );
+
+            assertEquals(1, findings.size(),
+                    "Expected HTTP " + status + " to be treated as successful access");
+            assertEquals(status, findings.get(0).actualStatus());
+        }
     }
 
     @Test
@@ -180,6 +204,30 @@ class FindingDetectionServiceTest {
     }
 
 
+
+    @Test
+    void shouldDetectGenericWorkflowInvariantViolation() {
+        List<TestExecutionResult> steps = List.of(
+                new TestExecutionResult("WF-INITIAL", "user-a", "/api/invoices/1",
+                        200, 200, true, "{\"status\":\"PENDING\"}", Instant.now()),
+                new TestExecutionResult("WF-APPROVE", "user-a", "/api/invoices/1/approve",
+                        403, 200, false, "{\"status\":\"APPROVED\"}", Instant.now()),
+                new TestExecutionResult("WF-FINAL", "user-a", "/api/invoices/1",
+                        200, 200, true, "{\"status\":\"APPROVED\"}", Instant.now())
+        );
+        var result = new WorkflowTestExecutionService.WorkflowExecutionResult(
+                "WF-1", "Unauthorized approval", "user-a",
+                "PENDING", "APPROVED", "PENDING",
+                false, false, steps, Instant.now());
+
+        List<SecurityFinding> findings = detectionService.detectWorkflowFinding(result);
+
+        assertEquals(1, findings.size());
+        assertEquals("BUSINESS_LOGIC", findings.get(0).vulnerabilityType());
+        assertEquals("user-a", findings.get(0).identity());
+        assertTrue(findings.get(0).evidence().contains("WF-APPROVE"));
+    }
+
     @Test
     void shouldDetectAcceptedUnauthorizedApprovalEvenWhenStateDoesNotChange() {
         TestExecutionResult approvalStep = new TestExecutionResult(
@@ -238,6 +286,34 @@ class FindingDetectionServiceTest {
                 );
 
         assertTrue(detectionService.detectStatefulFinding(result).isEmpty());
+    }
+
+
+    @Test
+    void shouldIgnoreNullEntriesInExecutionInputs() {
+        SecurityTestCase testCase = createTestCase(
+                "BOLA-alice-account-202", "BOLA"
+        );
+        TestExecutionResult result = createResult(
+                "BOLA-alice-account-202", 404, 200
+        );
+
+        List<SecurityFinding> findings = detectionService.detectFindings(
+                java.util.Arrays.asList(null, testCase),
+                java.util.Arrays.asList(null, result)
+        );
+
+        assertEquals(1, findings.size());
+    }
+
+    @Test
+    void shouldIgnoreIncompleteStatefulExecutionResults() {
+        var missingSteps = new StatefulPaymentTestExecutionService.StatefulTestExecutionResult(
+                "BL-001", "Scenario", "payment-1", "PENDING", "APPROVED",
+                "PENDING", false, false, null, Instant.now()
+        );
+
+        assertTrue(detectionService.detectStatefulFinding(missingSteps).isEmpty());
     }
 
     private SecurityTestCase createTestCase(

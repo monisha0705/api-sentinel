@@ -104,7 +104,132 @@ Successful response: `200 OK`, a `SecurityGraphResponse`.
 
 The example identifiers, enum values and descriptions are illustrative. The response fields are `nodeCount`, `relationshipCount`, `nodes` and `relationships`. Each node contains `id`, `type`, `name` and `description`; each relationship contains `source`, `target`, `relationship` and `description`.
 
-### 4.3 Generate security test cases
+### 4.3 Build a configurable security graph
+
+**POST** `/api/v1/graph/build/configurable`
+
+Content type: `application/json`
+
+This endpoint accepts an explicit authorization model rather than applying the synthetic Alice/Bob/Admin benchmark assumptions.
+
+Example request:
+
+```json
+{
+  "identities": [
+    {"id": "user-a", "name": "User A", "description": "Reader"},
+    {"id": "user-b", "name": "User B", "description": "Reader"}
+  ],
+  "roles": [
+    {"id": "role-reader", "name": "CUSTOMER", "description": "Customer role"},
+    {"id": "role-admin", "name": "ADMIN", "description": "Administrator"}
+  ],
+  "resources": [
+    {"id": "document-1", "name": "Document 1", "description": "First document"},
+    {"id": "document-2", "name": "Document 2", "description": "Second document"}
+  ],
+  "identityRoles": [
+    {"identityId": "user-a", "roleId": "role-reader"},
+    {"identityId": "user-b", "roleId": "role-reader"}
+  ],
+  "ownerships": [
+    {"identityId": "user-a", "resourceId": "document-1"},
+    {"identityId": "user-b", "resourceId": "document-2"}
+  ],
+  "endpointAccesses": [
+    {"endpointId": "GET:/api/documents/{documentId}", "resourceId": "document-1"},
+    {"endpointId": "GET:/api/documents/{documentId}", "resourceId": "document-2"}
+  ],
+  "endpointRoleRequirements": [
+    {"endpointId": "DELETE:/api/documents/{documentId}", "roleId": "role-admin"}
+  ],
+  "endpoints": [
+    {
+      "path": "/api/documents/{documentId}",
+      "method": "GET",
+      "operationId": "getDocument",
+      "summary": "Get document",
+      "tags": ["documents"],
+      "parameterCount": 1,
+      "requestBodyRequired": false
+    },
+    {
+      "path": "/api/documents/{documentId}",
+      "method": "DELETE",
+      "operationId": "deleteDocument",
+      "summary": "Delete document",
+      "tags": ["documents"],
+      "parameterCount": 1,
+      "requestBodyRequired": false
+    },
+    {
+      "path": "/api/documents/{documentId}/approve",
+      "method": "POST",
+      "operationId": "approveDocument",
+      "summary": "Approve document",
+      "tags": ["documents"],
+      "parameterCount": 1,
+      "requestBodyRequired": false
+    }
+  ],
+  "workflowStates": [
+    {"id": "pending", "name": "PENDING", "description": "Awaiting approval"},
+    {"id": "approved", "name": "APPROVED", "description": "Approved"}
+  ],
+  "workflowTransitions": [
+    {"fromStateId": "pending", "toStateId": "approved"}
+  ],
+  "endpointWorkflowPolicies": [
+    {
+      "endpointId": "POST:/api/documents/{documentId}/approve",
+      "requiredStateId": "pending",
+      "resultingStateId": "approved"
+    }
+  ]
+}
+```
+
+The response uses the same `SecurityGraphResponse` structure as section 4.2. IDs referenced by ownership, access, role-policy, workflow transition, and endpoint workflow-policy relationships must exist in the corresponding lists. Unknown references and duplicate IDs are rejected.
+
+This endpoint models caller-supplied relationships; it does not infer ownership or role policies from OpenAPI alone. Credential configuration remains separate.
+
+### 4.4 Generate security test cases from a configurable graph
+
+**POST** `/api/v1/tests/generate/configurable`
+
+Content type: `application/json`
+
+Request body: the same `SecurityGraphDefinition` structure as section 4.3.
+
+Successful response: `200 OK`, a JSON array of `SecurityTestCase` objects. The generator uses the supplied identity-role, ownership, endpoint-access and endpoint-role relationships to produce applicable BOLA and BFLA test cases. BOLA generation applies to any identity with at least one `OWNS` relationship; it does not require a benchmark-specific role name. BFLA generation uses the endpoint's `REQUIRES_ROLE` relationships.
+
+### 4.5 Generate test sets using multiple strategies
+
+**POST** `/api/v1/tests/generate/strategies`
+
+Content type: `application/json`
+
+Request body contains a `definition` using the `SecurityGraphDefinition` structure from section 4.3 and a `strategies` array containing one or more of `RULE_BASED`, `GRAPH_GUIDED`, and `HYBRID`.
+
+```json
+{
+  "definition": {
+    "identities": [],
+    "roles": [],
+    "resources": [],
+    "identityRoles": [],
+    "ownerships": [],
+    "endpointAccesses": [],
+    "endpointRoleRequirements": [],
+    "endpoints": []
+  },
+  "strategies": ["RULE_BASED", "GRAPH_GUIDED", "HYBRID"]
+}
+```
+
+Successful response is an array of strategy results containing the strategy name, generated test count, generation time in milliseconds, and generated test cases. RULE_BASED enumerates identity/resource/endpoint and identity/role/endpoint combinations directly from the supplied model. GRAPH_GUIDED uses graph adjacency relationships. HYBRID returns the deduplicated union. Generation time is a single-run measurement and should not be treated as a statistically reliable performance result without repeated controlled trials.
+
+### 4.6 Generate security test cases
 
 **POST** `/api/v1/tests/generate`
 
@@ -132,7 +257,7 @@ Each test case contains:
 
 The first eight fields are also supported by a backward-compatible constructor that leaves the final three fields null.
 
-### 4.4 Execute generated test cases
+### 4.7 Execute generated test cases
 
 **POST** `/api/v1/tests/execute`
 
@@ -155,7 +280,7 @@ Each result contains:
 | `responseBody` | string |
 | `executedAt` | ISO-8601 timestamp |
 
-### 4.5 Execute the stateful payment authorization scenario
+### 4.8 Execute the stateful payment authorization scenario
 
 **POST** `/api/v1/tests/execute/stateful`
 
@@ -180,7 +305,57 @@ Response fields:
 
 The implemented scenario creates a payment, attempts an approval using the customer identity, then retrieves the payment to verify its state. The expected final state is `PENDING`.
 
-### 4.6 Detect findings from test execution
+### 4.9 Retrieve recent HTTP execution history
+
+**GET** `/api/v1/tests/history`
+
+Request body: none.
+
+Successful response: `200 OK`, an array of persisted execution records containing the run ID, test ID/type, identity, endpoint, target resource, expected and actual HTTP status, pass/fail result, response evidence, and execution timestamp. The endpoint returns at most the latest 200 records, ordered newest first.
+
+### 4.10 Execute a configurable stateful workflow
+
+**POST** `/api/v1/tests/execute/workflow`
+
+Content type: `application/json`
+
+The request defines an identity, a state-read endpoint, a JSON Pointer to the state field, expected initial/final states, and an ordered list of HTTP steps.
+
+```json
+{
+  "scenarioId": "WF-INVOICE-001",
+  "scenarioName": "Unauthorized invoice approval",
+  "identity": "user-a",
+  "stateEndpoint": "/api/invoices/101",
+  "stateJsonPointer": "/status",
+  "expectedInitialState": "PENDING",
+  "expectedFinalState": "PENDING",
+  "steps": [
+    {
+      "testId": "WF-INVOICE-001-APPROVE",
+      "method": "POST",
+      "endpoint": "/api/invoices/101/approve",
+      "requestBody": null,
+      "expectedStatus": 403,
+      "description": "Customer attempts administrator-only approval"
+    }
+  ]
+}
+```
+
+The service reads the resource state before the steps, executes each step in order using the configured identity credentials, then reads the state again. A failed initial or final state read, or an initial-state mismatch, is returned as an execution error. The result includes all HTTP step evidence and whether the expected final-state invariant was preserved.
+
+### 4.11 Detect findings from a configurable workflow
+
+**POST** `/api/v1/findings/detect/workflow`
+
+Content type: `application/json`
+
+Request body: the `WorkflowExecutionResult` returned by section 4.8.
+
+Successful response: `200 OK`, a JSON array of business-logic findings. Findings are persisted before the response is returned. A finding is raised when a forbidden HTTP operation is accepted or the observed final state differs from the expected final state.
+
+### 4.12 Detect findings from test execution
 
 **POST** `/api/v1/findings/detect`
 
@@ -200,7 +375,7 @@ Request body:
 
 Successful response: `200 OK`, a JSON array of detected `SecurityFinding` objects. The controller persists the returned findings before responding.
 
-### 4.7 Detect findings from a stateful scenario
+### 4.13 Detect findings from a stateful scenario
 
 **POST** `/api/v1/findings/detect/stateful`
 
@@ -210,13 +385,53 @@ Request body: a `StatefulTestExecutionResult` object as described in section 4.5
 
 Successful response: `200 OK`, a JSON array of detected `SecurityFinding` objects. The controller persists the returned findings before responding.
 
-### 4.8 Retrieve persisted findings
+### 4.14 Retrieve persisted findings
 
 **GET** `/api/v1/findings`
 
 Request body: none.
 
 Successful response: `200 OK`, a JSON array of persisted `SecurityFindingEntity` objects.
+
+### 4.15 Calculate research evaluation metrics
+
+**POST** `/api/v1/research/metrics`
+
+Content type: `application/json`
+
+Request body contains paired Boolean labels. Each index represents the same ground-truth scenario and the corresponding scanner prediction.
+
+```json
+{
+  "groundTruth": [true, true, false, false, true],
+  "predictions": [true, false, false, true, true]
+}
+```
+
+Successful response includes true positives, false positives, true negatives, false negatives, precision, recall, F1 score and accuracy. Empty inputs, null labels and mismatched list lengths are rejected.
+
+This endpoint calculates metrics only. Ground-truth labels must be established independently through manually reviewed benchmark scenarios; the endpoint does not generate or validate ground truth.
+
+
+### 4.16 Compare completed research strategies
+
+**POST** `/api/v1/research/metrics/compare`
+
+Content type: `application/json`
+
+Request body supplies one independently reviewed ground-truth list and one prediction list per completed strategy. All prediction lists must align positionally with the same ground-truth scenarios.
+
+```json
+{
+  "groundTruth": [true, true, false, false],
+  "predictionsByStrategy": {
+    "RULE_BASED": [true, false, false, false],
+    "GRAPH_GUIDED": [true, true, false, false]
+  }
+}
+```
+
+Successful response is a JSON object keyed by strategy name; each value contains the confusion-matrix counts, precision, recall, F1 score and accuracy. This endpoint evaluates supplied predictions only. It does not execute strategies, create ground truth, or establish that one strategy is superior.
 
 ## 5. Sentinel Bank benchmark API
 
