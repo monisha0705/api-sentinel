@@ -7,6 +7,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -39,6 +41,16 @@ public class TestExecutionHistoryService {
                 .count();
         if (uniqueTestIds != testCases.size()) {
             throw new IllegalArgumentException("Test IDs must be unique within an execution run");
+        }
+        Set<String> caseIds = testCases.stream()
+                .map(SecurityTestCase::testId)
+                .collect(Collectors.toSet());
+        Set<String> resultIds = results.stream()
+                .map(TestExecutionResult::testId)
+                .collect(Collectors.toSet());
+        if (resultIds.size() != results.size() || !caseIds.equals(resultIds)) {
+            throw new IllegalArgumentException(
+                    "Each test case must have exactly one matching execution result");
         }
         Map<String, SecurityTestCase> casesById = testCases.stream()
                 .collect(Collectors.toMap(
