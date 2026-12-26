@@ -119,10 +119,10 @@ public class GenerationExperimentService {
 
     private String csv(String value) {
         String safe = value == null ? "" : value;
-        if (!safe.isEmpty() && "=+-@\t\r".indexOf(safe.charAt(0)) >= 0) {
+        if (!safe.isEmpty() && "=+-@\\t\\r".indexOf(safe.charAt(0)) >= 0) {
             safe = "'" + safe;
         }
-        return "\\"" + safe.replace("\\"", "\\"\\"") + "\\"";
+        return '"' + safe.replace("\\"", "\\"\\"") + '"';
     }
 
     @Transactional(readOnly = true)
