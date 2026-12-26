@@ -569,9 +569,9 @@ The following scanner endpoints are implemented in the current backend.
 | POST | `/api/v1/tests/generate` | Generate benchmark security test cases |
 | POST | `/api/v1/tests/generate/configurable` | Generate BOLA/BFLA cases from an explicit security graph model |
 | POST | `/api/v1/tests/execute` | Execute supplied test cases and persist execution history |\n| GET | `/api/v1/tests/history` | Retrieve the latest 200 persisted HTTP test executions |
-| POST | `/api/v1/tests/execute/stateful` | Execute the stateful payment approval scenario |
+| POST | `/api/v1/tests/execute/stateful` | Execute the stateful payment approval benchmark scenario |\n| POST | `/api/v1/tests/execute/workflow` | Execute an operator-defined sequence and verify a resource state invariant |
 | POST | `/api/v1/findings/detect` | Detect and persist findings from execution results |
-| POST | `/api/v1/findings/detect/stateful` | Detect and persist a stateful business logic finding |
+| POST | `/api/v1/findings/detect/stateful` | Detect and persist a stateful payment business logic finding |\n| POST | `/api/v1/findings/detect/workflow` | Detect and persist a configurable workflow invariant violation |
 | GET | `/api/v1/findings` | Retrieve persisted findings |
 | POST | `/api/v1/research/metrics` | Calculate metrics for one completed labelled result set |\n| POST | `/api/v1/research/metrics/compare` | Compare multiple completed strategy prediction sets against shared ground truth |
 
