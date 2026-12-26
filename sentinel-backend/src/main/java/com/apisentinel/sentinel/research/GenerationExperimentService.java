@@ -48,7 +48,7 @@ public class GenerationExperimentService {
 
         Random random = new Random(seed);
         List<GenerationExperimentResult.TrialResult> trials = new ArrayList<>();
-        Map<String, List<Long>> times = new LinkedHashMap<>();
+        Map<String, List<Double>> times = new LinkedHashMap<>();
         Map<String, List<Integer>> counts = new LinkedHashMap<>();
         strategies.forEach(strategy -> { times.put(strategy, new ArrayList<>()); counts.put(strategy, new ArrayList<>()); });
 
@@ -57,26 +57,28 @@ public class GenerationExperimentService {
             List<String> shuffled = new ArrayList<>(strategies);
             Collections.shuffle(shuffled, random);
             for (String strategy : shuffled) {
+                long trialStarted = System.nanoTime();
                 StrategyGenerationResult generated = generationService.generate(
                         new TestGenerationStrategyRequest(request.definition(), List.of(strategy))).getFirst();
-                times.get(strategy).add(generated.generationTimeMillis());
+                double elapsedMillis = (System.nanoTime() - trialStarted) / 1_000_000.0;
+                times.get(strategy).add(elapsedMillis);
                 counts.get(strategy).add(generated.generatedTestCount());
                 trials.add(new GenerationExperimentResult.TrialResult(repetition, ++order, strategy,
-                        generated.generatedTestCount(), generated.generationTimeMillis()));
+                        generated.generatedTestCount(), elapsedMillis));
             }
         }
 
         Map<String, GenerationExperimentResult.StrategyStatistics> statistics = new LinkedHashMap<>();
         for (String strategy : strategies) {
-            List<Long> measurements = times.get(strategy);
-            double mean = measurements.stream().mapToLong(Long::longValue).average().orElse(0);
+            List<Double> measurements = times.get(strategy);
+            double mean = measurements.stream().mapToDouble(Double::doubleValue).average().orElse(0);
             double variance = measurements.stream().mapToDouble(value -> (value - mean) * (value - mean))
                     .average().orElse(0);
             int total = counts.get(strategy).stream().mapToInt(Integer::intValue).sum();
             double meanCount = counts.get(strategy).stream().mapToInt(Integer::intValue).average().orElse(0);
             statistics.put(strategy, new GenerationExperimentResult.StrategyStatistics(total, meanCount,
-                    mean, Math.sqrt(variance), measurements.stream().mapToLong(Long::longValue).min().orElse(0),
-                    measurements.stream().mapToLong(Long::longValue).max().orElse(0)));
+                    mean, Math.sqrt(variance), measurements.stream().mapToDouble(Double::doubleValue).min().orElse(0),
+                    measurements.stream().mapToDouble(Double::doubleValue).max().orElse(0)));
         }
         Instant now = Instant.now();
         GenerationExperimentResult result = new GenerationExperimentResult(null, name, repetitions,
