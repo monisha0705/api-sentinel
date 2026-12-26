@@ -227,7 +227,7 @@ Request body contains a `definition` using the `SecurityGraphDefinition` structu
 }
 ```
 
-Successful response is an array of strategy results containing the strategy name, generated test count, generation time in milliseconds, and generated test cases. RULE_BASED enumerates identity/resource/endpoint and identity/role/endpoint combinations directly from the supplied model. GRAPH_GUIDED uses graph adjacency relationships. HYBRID returns the deduplicated union. Generation time is a single-run measurement and should not be treated as a statistically reliable performance result without repeated controlled trials.
+Successful response is an array of strategy results containing `strategy`, `generatedTestCount`, `generationTimeMillis`, and `testCases`. Generation time is a single-run measurement and should not be treated as a statistically reliable performance result without repeated controlled trials. RULE_BASED enumerates identity/resource/endpoint and identity/role/endpoint combinations directly from the supplied model. GRAPH_GUIDED uses graph adjacency relationships. HYBRID returns the deduplicated union. Generation time is a single-run measurement and should not be treated as a statistically reliable performance result without repeated controlled trials.
 
 ### 4.6 Generate security test cases
 
@@ -408,7 +408,7 @@ Request body contains paired Boolean labels. Each index represents the same grou
 }
 ```
 
-Successful response includes true positives, false positives, true negatives, false negatives, precision, recall, F1 score and accuracy. Empty inputs, null labels and mismatched list lengths are rejected.
+Successful response includes `truePositives`, `falsePositives`, `trueNegatives`, `falseNegatives`, `precision`, `recall`, `f1Score`, `accuracy`, and `falsePositiveRate`. Empty inputs, null labels and mismatched list lengths are rejected.
 
 This endpoint calculates metrics only. Ground-truth labels must be established independently through manually reviewed benchmark scenarios; the endpoint does not generate or validate ground truth.
 
@@ -431,7 +431,7 @@ Request body supplies one independently reviewed ground-truth list and one predi
 }
 ```
 
-Successful response is a JSON object keyed by strategy name; each value contains the confusion-matrix counts, precision, recall, F1 score and accuracy. This endpoint evaluates supplied predictions only. It does not execute strategies, create ground truth, or establish that one strategy is superior.
+Successful response is a JSON object keyed by strategy name; each value contains the confusion-matrix counts, precision, recall, F1 score, accuracy, and false positive rate. This endpoint evaluates supplied predictions only. It does not execute strategies, create ground truth, or establish that one strategy is superior.
 
 ## 5. Sentinel Bank benchmark API
 
