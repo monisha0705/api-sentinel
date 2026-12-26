@@ -731,3 +731,7 @@ Implementation status must be updated as features are completed and verified.
 **Research Focus:** Graph-guided, multi-identity REST API authorization and business logic security testing.
 
 **Development Principle:** Every implemented feature and research claim must be supported by verifiable code, tests, or experimental evidence.
+
+## AI-Assisted Development Acknowledgement
+
+AI tools were used as development assistants for selected implementation, debugging, documentation, and workflow-automation tasks. Project design decisions, integration, validation, and research responsibility remain with the project author. AI assistance is acknowledged here for transparency; it is not represented as a GitHub account contributor or co-author.
