@@ -76,9 +76,19 @@ public class StrategyTestGenerationController {
             List<SecurityTestCase> ruleBased,
             List<SecurityTestCase> graphGuided) {
         Map<String, SecurityTestCase> unique = new LinkedHashMap<>();
-        ruleBased.forEach(test -> unique.putIfAbsent(test.testId(), test));
-        graphGuided.forEach(test -> unique.putIfAbsent(test.testId(), test));
+        ruleBased.forEach(test -> unique.putIfAbsent(semanticKey(test), test));
+        graphGuided.forEach(test -> unique.putIfAbsent(semanticKey(test), test));
         return List.copyOf(unique.values());
+    }
+
+    private String semanticKey(SecurityTestCase test) {
+        return String.join("|",
+                String.valueOf(test.testType()),
+                String.valueOf(test.identity()),
+                String.valueOf(test.method()),
+                String.valueOf(test.endpoint()),
+                String.valueOf(test.targetResource()));
+
     }
 
     public record StrategyGenerationRequest(
