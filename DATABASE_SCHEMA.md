@@ -1045,9 +1045,14 @@ Existing migration files must not be silently edited after they have been applie
 
 **Database/role configuration:** `api_sentinel_db` / `sentinel_app` and `sentinel_bank_db` / `bank_app` are the configured database and application-role pairs. Local creation and connection testing are environment setup steps, not schema migrations.
 
-**Implemented Flyway schema — API Sentinel:**\n\n`V1__create_security_findings.sql` creates:
+**Implemented Flyway schema — API Sentinel:**
+
+`V1__create_security_findings.sql` creates:
 - `security_findings`: BIGSERIAL primary key; unique `finding_id`; vulnerability type, severity, identity, endpoint, target resource, description, expected/actual status, evidence, and detection timestamp.
-- Indexes on `severity`, `vulnerability_type`, and `detected_at`.\n\n`V2__create_test_execution_history.sql` creates:\n- `test_execution_history`: generated record ID, per-request run UUID, test ID/type, identity, endpoint, target resource, expected/actual HTTP status, pass/fail flag, response body evidence, and execution timestamp.\n- Indexes on `run_id` and descending `executed_at` for run grouping and recent-history retrieval.
+- Indexes on `severity`, `vulnerability_type`, and `detected_at`.
+
+`V2__create_test_execution_history.sql` creates:
+- `test_execution_history`: generated record ID, per-request run UUID, test ID/type, identity, endpoint, target resource, expected/actual HTTP status, pass/fail flag, response body evidence, and execution timestamp.\n- Indexes on `run_id` and descending `executed_at` for run grouping and recent-history retrieval.
 
 **Implemented Flyway schema — Sentinel Bank:**
 - `bank_users`: identity primary key, unique username, password hash, role, active flag, and creation timestamp. Role is constrained to `CUSTOMER` or `ADMIN`.
