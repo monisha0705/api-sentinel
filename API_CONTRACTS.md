@@ -162,11 +162,25 @@ Example request:
       "parameterCount": 1,
       "requestBodyRequired": false
     }
+  ],
+  "workflowStates": [
+    {"id": "pending", "name": "PENDING", "description": "Awaiting approval"},
+    {"id": "approved", "name": "APPROVED", "description": "Approved"}
+  ],
+  "workflowTransitions": [
+    {"fromStateId": "pending", "toStateId": "approved"}
+  ],
+  "endpointWorkflowPolicies": [
+    {
+      "endpointId": "POST:/api/documents/{documentId}/approve",
+      "requiredStateId": "pending",
+      "resultingStateId": "approved"
+    }
   ]
 }
 ```
 
-The response uses the same `SecurityGraphResponse` structure as section 4.2. IDs referenced by ownership, access, and role-policy edges must exist in the corresponding lists. Unknown references and duplicate IDs are rejected.
+The response uses the same `SecurityGraphResponse` structure as section 4.2. IDs referenced by ownership, access, role-policy, workflow transition, and endpoint workflow-policy relationships must exist in the corresponding lists. Unknown references and duplicate IDs are rejected.
 
 This endpoint models caller-supplied relationships; it does not infer ownership or role policies from OpenAPI alone. Credential configuration remains separate.
 
