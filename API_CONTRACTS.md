@@ -343,7 +343,7 @@ The request defines an identity, a state-read endpoint, a JSON Pointer to the st
 }
 ```
 
-The service reads the resource state before the steps, executes each step in order using the configured identity credentials, then reads the state again. A failed initial or final state read, or an initial-state mismatch, is returned as an execution error. The result includes all HTTP step evidence and whether the expected final-state invariant was preserved.
+The service reads the resource state before the steps, executes each step in order using the configured identity credentials, then reads the state again. A failed initial or final state read, or an initial-state mismatch, is returned as an execution error. The result includes all HTTP step evidence and whether the expected final-state invariant was preserved. Every successful workflow execution is also persisted as one run in `/api/v1/tests/history`, including the initial and final state-verification requests and each action step.
 
 ### 4.11 Detect findings from a configurable workflow
 
