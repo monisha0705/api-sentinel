@@ -15,6 +15,8 @@ interface SecurityTestCase {
   targetResource: string
   description: string
   expectedStatus: number
+  precondition?: string | null
+  requestBody?: string | null
 }
 
 interface TestExecutionResult {
@@ -91,6 +93,16 @@ function TestRunsPage({ endpoints }: TestRunsPageProps) {
   const [statefulExecuting, setStatefulExecuting] = useState(false)
   const [error, setError] = useState('')
   const [successMessage, setSuccessMessage] = useState('')
+  const [customDefinition, setCustomDefinition] = useState(JSON.stringify({
+    identities: [{ id: 'user-a', name: 'User A', description: 'Customer identity' }, { id: 'user-b', name: 'User B', description: 'Customer identity' }, { id: 'admin', name: 'Administrator', description: 'Privileged identity' }],
+    roles: [{ id: 'customer', name: 'CUSTOMER', description: 'Customer role' }, { id: 'administrator', name: 'ADMIN', description: 'Administrator role' }],
+    resources: [{ id: 'invoice-101', name: 'Invoice 101', description: 'Invoice owned by User A' }, { id: 'invoice-202', name: 'Invoice 202', description: 'Invoice owned by User B' }],
+    identityRoles: [{ identityId: 'user-a', roleId: 'customer' }, { identityId: 'user-b', roleId: 'customer' }, { identityId: 'admin', roleId: 'administrator' }],
+    ownerships: [{ identityId: 'user-a', resourceId: 'invoice-101' }, { identityId: 'user-b', resourceId: 'invoice-202' }],
+    endpointAccesses: [{ endpointId: 'GET:/api/invoices/{id}', resourceId: 'invoice-101' }, { endpointId: 'GET:/api/invoices/{id}', resourceId: 'invoice-202' }, { endpointId: 'POST:/api/invoices/{id}/approve', resourceId: 'invoice-101' }],
+    endpointRoleRequirements: [{ endpointId: 'POST:/api/invoices/{id}/approve', roleId: 'administrator' }],
+    endpoints: [{ path: '/api/invoices/{id}', method: 'GET', operationId: 'getInvoice', summary: 'Get invoice', tags: ['invoices'], parameterCount: 1, requestBodyRequired: false }, { path: '/api/invoices/{id}/approve', method: 'POST', operationId: 'approveInvoice', summary: 'Approve invoice', tags: ['invoices'], parameterCount: 1, requestBodyRequired: false }],
+  }, null, 2))
 
   const approvalStep = statefulResult?.steps.find(
     (step) => step.testId === 'BL-001-APPROVE'
@@ -120,6 +132,30 @@ try {
     } catch (err) {
       console.error('Test generation failed:', err)
       setError(getRequestErrorMessage(err, 'Unable to generate tests. Check the backend connection.'))
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const generateConfigurableTests = async () => {
+    try {
+      setLoading(true)
+      setError('')
+      setSuccessMessage('')
+      setResults([])
+      setStatefulResult(null)
+      setStatefulFindings([])
+      const definition = JSON.parse(customDefinition)
+      const response = await api.post<SecurityTestCase[]>(
+        '/tests/generate/configurable',
+        definition,
+      )
+      setTestCases(response.data)
+      setSuccessMessage(`${response.data.length} configurable security test cases generated.`)
+    } catch (err) {
+      setError(err instanceof SyntaxError
+        ? 'The security model must be valid JSON.'
+        : getRequestErrorMessage(err, 'Unable to generate tests from the configurable security model.'))
     } finally {
       setLoading(false)
     }
@@ -269,6 +305,7 @@ try {
                 <p className="mt-2 text-xs text-gray-400">
                   Expected HTTP status: {test.expectedStatus}
                 </p>
+                {test.precondition && <p className="mt-1 text-xs text-amber-400">Precondition: {test.precondition}</p>}
               </div>
             ))}
           </div>
