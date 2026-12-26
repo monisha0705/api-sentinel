@@ -661,7 +661,7 @@ The proposed research evaluation compares three test generation strategies:
 2. `GRAPH_GUIDED`
 3. `HYBRID`
 
-The comparison should use equivalent benchmark scenarios, test identities, request budgets, and execution constraints. A deterministic metrics endpoint is now available to calculate standard classification metrics from paired ground-truth and predicted labels. It does not create ground truth or run the experiment automatically.
+The comparison should use equivalent benchmark scenarios, test identities, request budgets, and execution constraints. A deterministic metrics endpoint is available to calculate standard classification metrics from paired ground-truth and predicted labels. A repeated generation-only experiment endpoint is also available for seeded randomized strategy-order trials and aggregate generation-time statistics. Neither creates ground truth or establishes detector accuracy.
 
 ### Evaluation metrics
 
@@ -722,7 +722,7 @@ The project currently has a working security testing foundation.
 | Persistent project, target configuration and graph snapshots | Implemented backend CRUD API; credentials remain outside project storage |\n| Bounded multi-hop graph path exploration | Implemented API with depth and result caps |\n| Graph-evidence-aware adaptive prioritization | Implemented bounded deterministic heuristic; not a learned probability model |
 | Multi-strategy generation and explicit execution (RULE_BASED, GRAPH_GUIDED, HYBRID) | Implemented API/UI foundation; timings and execution history are returned, and BOLA/BFLA findings are automatically detected and persisted |
 | Research metric calculation and comparison from labelled results | Implemented API foundation; manually supplied ground truth and predictions are required |
-| Controlled research experiment orchestration | Partially implemented; on-demand strategy execution is available, while controlled state reset, randomized/repeated trials, and aggregate experiment reporting remain planned |
+| Generation-only experiment orchestration | Implemented; seeded randomized strategy order, 1–30 repetitions, persisted trials and aggregate timing statistics |\n| Controlled repeated HTTP experiments | Partially implemented; strategy execution exists, while safe target reset and repeated detector-outcome aggregation remain planned |
 | Automated research reporting | Planned extension |
 | Production deployment and hardening | Planned extension |
 
