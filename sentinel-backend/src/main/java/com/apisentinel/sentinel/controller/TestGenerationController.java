@@ -66,9 +66,18 @@ public class TestGenerationController {
     public List<TestExecutionResult> executeTests(
             @RequestBody List<SecurityTestCase> testCases) {
         if (testCases == null || testCases.isEmpty()
-                || testCases.stream().anyMatch(java.util.Objects::isNull)) {
+                || testCases.stream().anyMatch(testCase -> testCase == null
+                || testCase.testId() == null || testCase.testId().isBlank()
+                || testCase.identity() == null || testCase.identity().isBlank())) {
             throw new IllegalArgumentException(
-                    "At least one non-null security test case is required");
+                    "At least one test case is required, and every case must have a test ID and identity");
+        }
+        long uniqueIds = testCases.stream()
+                .map(SecurityTestCase::testId)
+                .distinct()
+                .count();
+        if (uniqueIds != testCases.size()) {
+            throw new IllegalArgumentException("Test IDs must be unique within an execution batch");
         }
 
         List<TestExecutionResult> results = testCases.stream()
