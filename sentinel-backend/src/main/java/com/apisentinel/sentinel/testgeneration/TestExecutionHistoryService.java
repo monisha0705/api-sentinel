@@ -33,6 +33,13 @@ public class TestExecutionHistoryService {
             throw new IllegalArgumentException(
                     "Every history entry requires a non-null test case and test ID");
         }
+        long uniqueTestIds = testCases.stream()
+                .map(SecurityTestCase::testId)
+                .distinct()
+                .count();
+        if (uniqueTestIds != testCases.size()) {
+            throw new IllegalArgumentException("Test IDs must be unique within an execution run");
+        }
         Map<String, SecurityTestCase> casesById = testCases.stream()
                 .collect(Collectors.toMap(
                         SecurityTestCase::testId,
