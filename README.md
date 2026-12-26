@@ -578,7 +578,7 @@ The following scanner endpoints are implemented in the current backend.
 |---|---|---|
 | POST | `/api/v1/specifications/upload` | Upload and parse an OpenAPI document |
 | POST | `/api/v1/graph/build` | Build and return the benchmark security graph |
-| POST | `/api/v1/graph/build/configurable` | Build a graph from caller-supplied identities, roles, resources, ownership and endpoint policies |
+| POST | `/api/v1/graph/build/configurable` | Build a graph from caller-supplied identities, roles, resources, ownership and endpoint policies |\n| POST | `/api/v1/projects` | Create a persistent project, target configuration and security graph snapshot |\n| GET | `/api/v1/projects` | List saved security projects |\n| GET | `/api/v1/projects/{id}` | Retrieve a saved project and graph snapshot |\n| PUT | `/api/v1/projects/{id}` | Update project metadata, target and graph snapshot |\n| DELETE | `/api/v1/projects/{id}` | Delete a saved project |
 | POST | `/api/v1/tests/generate` | Generate benchmark security test cases |
 | POST | `/api/v1/tests/generate/configurable` | Generate BOLA/BFLA cases from an explicit security graph model |
 | POST | `/api/v1/tests/generate/strategies` | Generate comparable RULE_BASED, GRAPH_GUIDED, and HYBRID test sets |
@@ -610,7 +610,7 @@ Database: `api_sentinel_db`
 The current implementation includes:
 
 - `security_findings` for persisted vulnerability findings.
-- `test_execution_history` for HTTP execution evidence, grouped by run ID.
+- `test_execution_history` for HTTP execution evidence, grouped by run ID.\n- `security_projects` for reusable project metadata, optional target base URL, and serialized validated graph definitions.
 
 Flyway migrations create both tables and their supporting indexes.
 
@@ -706,7 +706,7 @@ The project currently has a working security testing foundation.
 | Spring Boot scanner foundation | Implemented |
 | OpenAPI upload and parsing | Implemented |
 | Security graph construction | Implemented |
-| BOLA/BFLA test generation | Implemented |
+| BOLA/BFLA test generation | Implemented; graph-guided BOLA generation includes GET, PUT, PATCH and DELETE probes |
 | HTTP request execution | Implemented; per-request failures are retained in batch results, and batch/workflow request counts are bounded |
 | Stateful payment and operator-defined workflow execution | Implemented; workflow action and state-oracle requests are persisted together |
 | Response and state validation | Implemented |
@@ -717,7 +717,7 @@ The project currently has a working security testing foundation.
 | Explicit configurable identity, role, resource and endpoint policy graph input | Implemented API foundation |
 | Expanded workflow and policy modelling | Partially implemented; explicit workflow states, transitions, policies and operator-defined state-oracle scenarios are supported |
 | Deterministic risk-based test prioritization | Implemented heuristic API/UI foundation; scores are triage hints, not probabilities |
-| Advanced graph path exploration and adaptive prioritization | Planned extension |
+| Persistent project, target configuration and graph snapshots | Implemented backend CRUD API; credentials remain outside project storage |\n| Advanced graph path exploration and adaptive prioritization | Planned extension |
 | Multi-strategy generation and explicit execution (RULE_BASED, GRAPH_GUIDED, HYBRID) | Implemented API/UI foundation; timings and execution history are returned, and BOLA/BFLA findings are automatically detected and persisted |
 | Research metric calculation and comparison from labelled results | Implemented API foundation; manually supplied ground truth and predictions are required |
 | Controlled research experiment orchestration | Partially implemented; on-demand strategy execution is available, while controlled state reset, randomized/repeated trials, and aggregate experiment reporting remain planned |
@@ -731,7 +731,7 @@ The current benchmark does not represent every possible REST API architecture or
 Further work is required in:
 
 - Benchmark scenario expansion.
-- Mutation-oriented BOLA coverage for PUT, PATCH, and DELETE operations; current generated BOLA cases focus on GET requests.
+- Multi-hop graph path exploration and adaptive graph prioritization.
 - General-purpose identity and authorization modelling.
 - Broader business workflow coverage.
 - Advanced graph exploration.
