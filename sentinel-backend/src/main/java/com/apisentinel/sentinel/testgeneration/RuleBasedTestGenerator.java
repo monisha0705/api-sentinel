@@ -43,7 +43,8 @@ public class RuleBasedTestGenerator {
                 if (owner == null || owner.equals(identity.id())) continue;
 
                 for (var endpoint : endpoints) {
-                    if (endpoint == null || !"GET".equalsIgnoreCase(endpoint.method())) continue;
+                    if (endpoint == null || !Set.of("GET", "PUT", "PATCH", "DELETE")
+                            .contains(endpoint.method().toUpperCase(Locale.ROOT))) continue;
                     String endpointId = endpoint.method().toUpperCase(Locale.ROOT) + ":" + endpoint.path();
                     boolean accesses = safe(model.endpointAccesses()).stream()
                             .anyMatch(edge -> edge != null
@@ -55,9 +56,13 @@ public class RuleBasedTestGenerator {
                     String key = endpointId.replaceAll("[^A-Za-z0-9]+", "-");
                     tests.add(new SecurityTestCase(
                             "BOLA-" + identity.id() + "-" + resource.id() + "-" + key,
-                            "BOLA", identity.id(), "GET", path, resource.id(),
+                            "BOLA", identity.id(), endpoint.method().toUpperCase(Locale.ROOT),
+                            path, resource.id(),
                             identity.name() + " attempts to access a resource owned by " + owner,
-                            404));
+                            "GET".equalsIgnoreCase(endpoint.method()) ? 404 : 403,
+                            "PUT".equalsIgnoreCase(endpoint.method()) || "PATCH".equalsIgnoreCase(endpoint.method())
+                                    ? "{}" : null,
+                            null, null));
                 }
             }
         }
