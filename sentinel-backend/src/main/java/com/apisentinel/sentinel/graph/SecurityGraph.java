@@ -2,7 +2,7 @@
 package com.apisentinel.sentinel.graph;
 
 import org.jgrapht.Graph;
-import org.jgrapht.graph.DefaultDirectedGraph;
+import org.jgrapht.graph.DirectedMultigraph;
 
 import java.util.Collections;
 import java.util.Set;
@@ -10,7 +10,7 @@ import java.util.Set;
 public class SecurityGraph {
 
     private final Graph<GraphNode, GraphEdge> graph =
-            new DefaultDirectedGraph<>(GraphEdge.class);
+            new DirectedMultigraph<>(GraphEdge.class);
 
     public void addNode(GraphNode node) {
         graph.addVertex(node);
