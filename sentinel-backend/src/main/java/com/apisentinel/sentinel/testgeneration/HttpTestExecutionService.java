@@ -36,6 +36,9 @@ public class HttpTestExecutionService {
     @Value("${sentinel.target.allowed-hosts:127.0.0.1,localhost}")
     private String allowedTargetHosts = "127.0.0.1,localhost";
 
+    @Value("${sentinel.target.payment-fixture-enabled:false}")
+    private boolean paymentFixtureEnabled;
+
     @Value("${sentinel.credentials.alice:}")
     private String alicePassword;
 
@@ -92,7 +95,7 @@ public class HttpTestExecutionService {
                 );
             }
 
-            if ("POST".equals(method) && endpoint.matches("/api/payments/[^/]+/approve")) {
+            if (shouldResolveLocalPaymentFixture(testCase, method, endpoint)) {
 
                 String fixtureIdentity =
                         identity.equalsIgnoreCase("admin")
@@ -254,6 +257,21 @@ public class HttpTestExecutionService {
                             + paymentId,
                     exception
             );
+        }
+    }
+
+    private boolean shouldResolveLocalPaymentFixture(
+            SecurityTestCase testCase, String method, String endpoint) {
+        if (!paymentFixtureEnabled
+                || !"POST".equals(method)
+                || !"payments".equalsIgnoreCase(testCase.targetResource())
+                || !endpoint.matches("/api/payments/[^/]+/approve")) {
+            return false;
+        }
+        try {
+            return isLoopbackHost(URI.create(targetBaseUrl).getHost());
+        } catch (IllegalArgumentException exception) {
+            return false;
         }
     }
 
