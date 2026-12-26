@@ -287,7 +287,7 @@ The first eight fields are also supported by a backward-compatible constructor t
 
 Content type: `application/json`
 
-Request body: a JSON array of `SecurityTestCase` objects as described in section 4.3.
+Request body: a JSON array of `SecurityTestCase` objects as described in section 4.8.
 
 Successful response: `200 OK`, a JSON array of `TestExecutionResult` objects.
 
@@ -375,7 +375,7 @@ The service reads the resource state before the steps, executes each step in ord
 
 Content type: `application/json`
 
-Request body: the `WorkflowExecutionResult` returned by section 4.8.
+Request body: the `WorkflowExecutionResult` returned by section 4.12.
 
 Successful response: `200 OK`, a JSON array of business-logic findings. Findings are persisted before the response is returned. A finding is raised when a forbidden HTTP operation is accepted or the observed final state differs from the expected final state.
 
@@ -394,8 +394,8 @@ Request body:
 }
 ```
 
-- `testCases`: array of `SecurityTestCase` objects (section 4.3)
-- `executionResults`: array of `TestExecutionResult` objects (section 4.4)
+- `testCases`: array of `SecurityTestCase` objects (section 4.8)
+- `executionResults`: array of `TestExecutionResult` objects (section 4.9)
 
 Successful response: `200 OK`, a JSON array of detected `SecurityFinding` objects. The controller persists the returned findings before responding.
 
@@ -405,7 +405,7 @@ Successful response: `200 OK`, a JSON array of detected `SecurityFinding` object
 
 Content type: `application/json`
 
-Request body: a `StatefulTestExecutionResult` object as described in section 4.5.
+Request body: a `StatefulTestExecutionResult` object as described in section 4.10.
 
 Successful response: `200 OK`, a JSON array of detected `SecurityFinding` objects. The controller persists the returned findings before responding.
 
