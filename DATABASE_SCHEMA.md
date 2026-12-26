@@ -1055,6 +1055,8 @@ Existing migration files must not be silently edited after they have been applie
 - `test_execution_history`: generated record ID, per-request run UUID, test ID/type, identity, endpoint, target resource, expected/actual HTTP status, pass/fail flag, response body evidence, and execution timestamp.
 - Indexes on `run_id` and descending `executed_at` for run grouping and recent-history retrieval.
 
+`V3__add_expected_state_to_execution_history.sql` adds the nullable `expected_state` column so workflow state-oracle expectations are preserved alongside their HTTP reads.
+
 **Implemented Flyway schema — Sentinel Bank:**
 - `bank_users`: identity primary key, unique username, password hash, role, active flag, and creation timestamp. Role is constrained to `CUSTOMER` or `ADMIN`.
 - `accounts`: identity primary key, unique account number, owner foreign key to `bank_users`, balance, currency, status, and creation timestamp. Includes balance, currency, and status checks plus an owner index.
