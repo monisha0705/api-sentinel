@@ -253,6 +253,12 @@ Successful response is an ordered array of objects containing `priorityRank`, `p
 
 The score is a transparent triage heuristic only. It is not a probability, a learned model, or an empirically validated estimate of vulnerability likelihood. An empty list returns an empty list; null input or null entries are rejected.
 
+### 4.7.1 Graph-evidence-aware prioritization
+
+**POST** `/api/v1/tests/prioritize/graph`
+
+Request body contains `testCases` (an array of `SecurityTestCase`) and `definition` (a `SecurityGraphDefinition`). The endpoint applies the deterministic base triage score, then adds a bounded 10-point graph-evidence bonus when the supplied graph confirms a cross-identity ownership/access relationship for a BOLA case or a missing required role for a BFLA case. The response contains `graphPriorityRank`, `originalPriorityRank`, `graphPriorityScore`, `rationale`, and `testCase`. This is a transparent heuristic, not a probability or learned risk model.
+
 ### 4.8 Generate security test cases
 
 **POST** `/api/v1/tests/generate`
