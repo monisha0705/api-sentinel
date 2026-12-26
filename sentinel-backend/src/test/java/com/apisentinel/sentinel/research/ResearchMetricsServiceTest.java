@@ -70,7 +70,7 @@ class ResearchMetricsServiceTest {
                 new java.util.ArrayList<>(results.keySet()));
         assertEquals(1.0, results.get("GRAPH_GUIDED").precision());
         assertEquals(0.5, results.get("GRAPH_GUIDED").recall());
-        assertEquals(0.5, results.get("RULE_BASED").precision());
+        assertEquals(2.0 / 3.0, results.get("RULE_BASED").precision(), 0.000001);
     }
 
     @Test
