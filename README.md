@@ -92,7 +92,7 @@ The current implementation provides the following capabilities.
 - Upload an OpenAPI specification.
 - Parse API paths and operations.
 - Extract relevant endpoint information.
-- Process parameters and request-body requirements.
+- Process path-level and operation-level parameters, including OpenAPI parameter overrides, and request-body requirements.
 
 ### Security graph construction
 
@@ -186,7 +186,7 @@ The main security testing workflow is:
         Results in Frontend
 ```
 
-The graph-guided generator currently supports BOLA and BFLA test generation. Stateful payment business logic testing is implemented as a dedicated benchmark scenario.
+The graph-guided generator currently supports BOLA and BFLA test generation. Business-logic workflows can be supplied as explicit scenarios with state-read oracles; the dedicated payment benchmark is also available. Successful generic workflow runs, including their state-verification requests, are persisted in execution history.
 
 ## 5. System Architecture
 
@@ -574,7 +574,7 @@ The following scanner endpoints are implemented in the current backend.
 | POST | `/api/v1/tests/generate` | Generate benchmark security test cases |
 | POST | `/api/v1/tests/generate/configurable` | Generate BOLA/BFLA cases from an explicit security graph model |
 | POST | `/api/v1/tests/execute` | Execute supplied test cases and persist execution history |
-| GET | `/api/v1/tests/history` | Retrieve the latest 200 persisted HTTP test executions |
+| GET | `/api/v1/tests/history` | Retrieve the latest 200 persisted HTTP and workflow-step executions |
 | POST | `/api/v1/tests/execute/stateful` | Execute the stateful payment approval benchmark scenario |
 | POST | `/api/v1/tests/execute/workflow` | Execute an operator-defined sequence and verify a resource state invariant |
 | POST | `/api/v1/findings/detect` | Detect and persist findings from execution results |
