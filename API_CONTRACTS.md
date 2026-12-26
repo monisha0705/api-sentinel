@@ -337,7 +337,7 @@ The implemented scenario creates a payment, attempts an approval using the custo
 
 Request body: none.
 
-Successful response: `200 OK`, an array of persisted execution records containing the run ID, test ID/type, identity, endpoint, target resource, expected and actual HTTP status, pass/fail result, response evidence, and execution timestamp. The endpoint returns at most the latest 200 records, ordered newest first.
+Successful response: `200 OK`, an array of persisted execution records containing the run ID, test ID/type, identity, endpoint, target resource, expected state (when applicable), expected and actual HTTP status, pass/fail result, response evidence, and execution timestamp. The endpoint returns at most the latest 200 records, ordered newest first.
 
 ### 4.12 Execute a configurable stateful workflow
 
