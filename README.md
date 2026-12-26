@@ -593,7 +593,9 @@ The following scanner endpoints are implemented in the current backend.
 | POST | `/api/v1/findings/detect/workflow` | Detect and persist a configurable workflow invariant violation |
 | GET | `/api/v1/findings` | Retrieve persisted findings |
 | POST | `/api/v1/research/metrics` | Calculate metrics for one completed labelled result set |
-| POST | `/api/v1/research/metrics/compare` | Compare multiple completed strategy prediction sets against shared ground truth |
+| POST | `/api/v1/research/metrics/compare` | Compare multiple completed strategy prediction sets against shared ground truth |\n| POST | `/api/v1/research/experiments/generation` | Run reproducible repeated generation-only trials with randomized strategy order and aggregate timing statistics |
+| GET | `/api/v1/research/experiments` | List persisted generation experiments |
+| GET | `/api/v1/research/experiments/{id}` | Retrieve one persisted generation experiment |
 
 For request and response structures, see [API_CONTRACTS.md](API_CONTRACTS.md).
 
