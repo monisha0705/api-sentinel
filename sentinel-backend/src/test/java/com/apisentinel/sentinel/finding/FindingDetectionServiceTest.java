@@ -4,6 +4,7 @@ package com.apisentinel.sentinel.finding;
 import com.apisentinel.sentinel.testgeneration.SecurityTestCase;
 import com.apisentinel.sentinel.testgeneration.TestExecutionResult;
 import com.apisentinel.sentinel.testgeneration.StatefulPaymentTestExecutionService;
+import com.apisentinel.sentinel.testgeneration.WorkflowTestExecutionService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -202,6 +203,30 @@ class FindingDetectionServiceTest {
         ));
     }
 
+
+
+    @Test
+    void shouldDetectGenericWorkflowInvariantViolation() {
+        List<TestExecutionResult> steps = List.of(
+                new TestExecutionResult("WF-INITIAL", "user-a", "/api/invoices/1",
+                        200, 200, true, "{\"status\":\"PENDING\"}", Instant.now()),
+                new TestExecutionResult("WF-APPROVE", "user-a", "/api/invoices/1/approve",
+                        403, 200, false, "{\"status\":\"APPROVED\"}", Instant.now()),
+                new TestExecutionResult("WF-FINAL", "user-a", "/api/invoices/1",
+                        200, 200, true, "{\"status\":\"APPROVED\"}", Instant.now())
+        );
+        var result = new WorkflowTestExecutionService.WorkflowExecutionResult(
+                "WF-1", "Unauthorized approval", "user-a",
+                "PENDING", "APPROVED", "PENDING",
+                false, false, steps, Instant.now());
+
+        List<SecurityFinding> findings = detectionService.detectWorkflowFinding(result);
+
+        assertEquals(1, findings.size());
+        assertEquals("BUSINESS_LOGIC", findings.get(0).vulnerabilityType());
+        assertEquals("user-a", findings.get(0).identity());
+        assertTrue(findings.get(0).evidence().contains("WF-APPROVE"));
+    }
 
     @Test
     void shouldDetectAcceptedUnauthorizedApprovalEvenWhenStateDoesNotChange() {
