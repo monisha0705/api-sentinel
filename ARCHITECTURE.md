@@ -653,15 +653,15 @@ The project distinguishes between implemented functionality and planned research
 | Graph-guided BOLA/BFLA test generation | Implemented; BOLA generation currently targets GET endpoints |
 | RULE_BASED, GRAPH_GUIDED, and HYBRID test generation | Implemented |
 | Deterministic test prioritization with score and rationale | Implemented heuristic; not a probability model |
-| HTTP request execution with target host allowlist and remote HTTPS requirement | Implemented |
-| Stateful payment benchmark execution | Implemented |
-| Operator-defined sequential workflow execution and state-oracle checking | Implemented |
+| HTTP request execution with target host allowlist, remote HTTPS requirement, bounded batches, and per-request failure recording | Implemented |
+| Stateful payment benchmark execution | Implemented; local payment fixture automation is explicitly gated to the loopback benchmark target |
+| Operator-defined sequential workflow execution and state-oracle checking | Implemented; 50-action cap and preflight validation |
 | Finding detection for BOLA, BFLA, and business-logic scenarios | Implemented |
 | Finding persistence and retrieval | Implemented |
 | HTTP and workflow execution history persistence | Implemented |
 | Research metric calculation including false positive rate | Implemented API |
 | Strategy prediction comparison against supplied ground truth | Implemented API/UI |
-| On-demand execution of multiple strategy sets | Implemented; 100-request cap, no target reset or repeated controlled trials |
+| On-demand execution of multiple strategy sets | Implemented; 100-request cap, per-strategy history, automatic BOLA/BFLA finding detection and persistence; no target reset or repeated controlled trials |
 | React frontend for specification, graph, test, findings, prioritization and metric workflows | Implemented |
 | Persistent project and target management | Planned extension |
 | Persisted graph snapshots and policy management | Planned extension |
