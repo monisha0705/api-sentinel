@@ -3,6 +3,10 @@ package com.apisentinel.sentinel.controller;
 import com.apisentinel.sentinel.research.StrategyGenerationResult;
 import com.apisentinel.sentinel.research.TestGenerationStrategyRequest;
 import com.apisentinel.sentinel.research.TestGenerationStrategyService;
+import com.apisentinel.sentinel.testgeneration.HttpTestExecutionService;
+import com.apisentinel.sentinel.testgeneration.SecurityTestCase;
+import com.apisentinel.sentinel.testgeneration.TestExecutionHistoryService;
+import com.apisentinel.sentinel.testgeneration.TestExecutionResult;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -12,9 +16,16 @@ import java.util.List;
 public class TestGenerationStrategyController {
 
     private final TestGenerationStrategyService strategyService;
+    private final HttpTestExecutionService executionService;
+    private final TestExecutionHistoryService historyService;
 
-    public TestGenerationStrategyController(TestGenerationStrategyService strategyService) {
+    public TestGenerationStrategyController(
+            TestGenerationStrategyService strategyService,
+            HttpTestExecutionService executionService,
+            TestExecutionHistoryService historyService) {
         this.strategyService = strategyService;
+        this.executionService = executionService;
+        this.historyService = historyService;
     }
 
     @PostMapping("/generate/strategies")
@@ -22,4 +33,41 @@ public class TestGenerationStrategyController {
             @RequestBody TestGenerationStrategyRequest request) {
         return strategyService.generate(request);
     }
+
+    /**
+     * Explicitly executes every generated strategy set against the configured,
+     * allowlisted target. Each strategy is persisted as a separate history run.
+     * Callers must review the target and generated state-changing operations
+     * before invoking this endpoint.
+     */
+    @PostMapping("/execute/strategies")
+    public List<StrategyExecutionResult> executeStrategies(
+            @RequestBody TestGenerationStrategyRequest request) {
+        List<StrategyGenerationResult> generated = strategyService.generate(request);
+        return generated.stream().map(strategy -> {
+            List<SecurityTestCase> testCases = strategy.testCases();
+            List<TestExecutionResult> results = testCases.stream()
+                    .map(executionService::execute)
+                    .toList();
+            if (!results.isEmpty()) {
+                historyService.saveRun(testCases, results);
+            }
+            long passed = results.stream().filter(TestExecutionResult::passed).count();
+            return new StrategyExecutionResult(
+                    strategy.strategy(),
+                    strategy.generatedTestCount(),
+                    strategy.generationTimeMillis(),
+                    results.size(),
+                    passed,
+                    results);
+        }).toList();
+    }
+
+    public record StrategyExecutionResult(
+            String strategy,
+            int generatedTestCount,
+            long generationTimeMillis,
+            int executedTestCount,
+            long passedTestCount,
+            List<TestExecutionResult> executionResults) {}
 }
