@@ -417,12 +417,13 @@ The following values are placeholders.
 | `API_SENTINEL_BOB_PASSWORD` | Benchmark Bob identity password |
 | `API_SENTINEL_ADMIN_PASSWORD` | Benchmark Admin identity password |
 | `SENTINEL_TARGET_ALLOWED_HOSTS` | Comma-separated exact target host allowlist (defaults to `127.0.0.1,localhost`) |
+| `SENTINEL_TARGET_PAYMENT_FIXTURE_ENABLED` | Enables automatic payment fixture creation only for the local Sentinel Bank benchmark (default in `application.properties`: `true`; keep disabled for other targets) |
 
 Default backend port: `8080`.
 
 Default target base URL: `http://127.0.0.1:8081`.
 
-The scanner permits only exact hosts listed in `sentinel.target.allowed-hosts` (environment variable `SENTINEL_TARGET_ALLOWED_HOSTS`). The default allowlist is `127.0.0.1,localhost`. Add a remote hostname only when you have explicit authorization to test that host. Remote targets must use HTTPS because benchmark credentials are sent with requests; plain HTTP is restricted to loopback development targets. The configured endpoint path is also constrained to the configured target host.
+The scanner permits only exact hosts listed in `sentinel.target.allowed-hosts` (environment variable `SENTINEL_TARGET_ALLOWED_HOSTS`). The default allowlist is `127.0.0.1,localhost`. Add a remote hostname only when you have explicit authorization to test that host. Remote targets must use HTTPS because benchmark credentials are sent with requests; plain HTTP is restricted to loopback development targets. The configured endpoint path is also constrained to the configured target host. Automatic payment fixture creation is separately gated by `sentinel.target.payment-fixture-enabled` and only runs for loopback targets when the generated case targets the benchmark `payments` resource.
 
 Both Spring Boot services bind to `127.0.0.1` by default for local development. The scanner limits OpenAPI uploads to 5 MB and applies HTTP connection/request timeouts. Do not expose either service publicly without adding suitable authentication, authorization, and deployment controls.
 
