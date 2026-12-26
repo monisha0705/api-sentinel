@@ -710,9 +710,9 @@ The project currently has a working security testing foundation.
 | Explicit configurable identity, role, resource and endpoint policy graph input | Implemented API foundation |
 | Expanded workflow and policy modelling | Partially implemented; explicit workflow states, transitions, policies and operator-defined state-oracle scenarios are supported |
 | Advanced graph exploration and prioritization | Planned extension |
-| Multi-strategy test generation (RULE_BASED, GRAPH_GUIDED, HYBRID) | Implemented API foundation; generation outputs include counts and single-run elapsed time |
+| Multi-strategy generation and explicit execution (RULE_BASED, GRAPH_GUIDED, HYBRID) | Implemented API/UI foundation; generation and execution timings are returned, and each strategy is persisted as a separate run |
 | Research metric calculation and comparison from labelled results | Implemented API foundation; manually supplied ground truth and predictions are required |
-| Automated end-to-end research experiment orchestration and baseline execution | Planned extension; generated strategy sets are not automatically executed as a controlled experiment |
+| Controlled research experiment orchestration | Partially implemented; on-demand strategy execution is available, while controlled state reset, randomized/repeated trials, and aggregate experiment reporting remain planned |
 | Automated research reporting | Planned extension |
 | Production deployment and hardening | Planned extension |
 
