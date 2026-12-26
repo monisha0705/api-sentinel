@@ -652,7 +652,7 @@ The project distinguishes between implemented functionality and planned research
 | Typed graph relationships including workflow states and transitions | Implemented |
 | Graph-guided BOLA/BFLA test generation | Implemented; BOLA supports GET, PUT, PATCH and DELETE probes with a single path parameter |
 | RULE_BASED, GRAPH_GUIDED, and HYBRID test generation | Implemented |
-| Deterministic test prioritization with score and rationale | Implemented heuristic; not a probability model |
+| Deterministic test prioritization with score and rationale | Implemented heuristic; not a probability model |\n| Graph-evidence-aware prioritization | Implemented bounded graph-evidence bonus for explicit BOLA ownership/access and BFLA missing-role relationships |\n| Graph-evidence-aware prioritization | Implemented bounded graph-evidence bonus for explicit BOLA ownership/access and BFLA missing-role relationships |
 | HTTP request execution with target host allowlist, remote HTTPS requirement, bounded batches, and per-request failure recording | Implemented |
 | Stateful payment benchmark execution | Implemented; local payment fixture automation is explicitly gated to the loopback benchmark target |
 | Operator-defined sequential workflow execution and state-oracle checking | Implemented; 50-action cap and preflight validation |
@@ -666,7 +666,7 @@ The project distinguishes between implemented functionality and planned research
 | Persistent project and target configuration management | Implemented API and React workspace; credentials are not stored |\n| Persisted reusable security graph snapshots | Implemented as validated serialized graph definitions in project records |
 | Persisted graph snapshots and policy management | Planned extension |
 | Mutation-oriented BOLA generation | Implemented for PUT, PATCH and DELETE; target-specific payload validation may require manual interpretation |\n| Bounded multi-hop graph path exploration | Implemented through POST /api/v1/graph/paths; maximum depth 8 and maximum 100 paths |
-| Adaptive graph prioritization | Planned extension |
+| Learned/adaptive scheduling based on measured outcomes | Planned extension; current graph-aware priority is a deterministic heuristic |
 | Controlled repeated experiments, target reset, randomization and aggregate statistical reporting | Planned extension |
 | Automated research reporting/export | Planned extension |
 
@@ -709,7 +709,7 @@ The following items are the remaining engineering extensions. Core scanner, benc
 
 - Bounded multi-hop path exploration.
 - Workflow-aware candidate generation from state-transition policies.
-- Adaptive prioritization using graph reachability and policy relationships.
+- Learned prioritization from measured outcomes; current graph-evidence weighting is a deterministic heuristic.
 
 ### Stage 4 — Controlled Research Experiments
 
