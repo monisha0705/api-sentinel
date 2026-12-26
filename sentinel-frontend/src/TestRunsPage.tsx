@@ -117,6 +117,7 @@ function getRequestErrorMessage(error: unknown, fallback: string): string {
       return `Execution blocked: ${data.reason ?? 'Required benchmark credentials are not configured.'}`
     }
     if (data?.message) return data.message
+    if (data?.reason) return data.reason
   }
 
   if (error instanceof Error && error.message) {
