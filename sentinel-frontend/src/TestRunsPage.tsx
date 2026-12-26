@@ -159,18 +159,54 @@ function TestRunsPage({ endpoints }: TestRunsPageProps) {
   const [strategyResults, setStrategyResults] = useState<StrategyGenerationResult[]>([])
   const [strategyExecutionResults, setStrategyExecutionResults] = useState<StrategyExecutionResult[]>([])
   const [strategyExecuting, setStrategyExecuting] = useState(false)
-  const [customDefinition, setCustomDefinition] = useState(JSON.stringify({
-    identities: [{ id: 'user-a', name: 'User A', description: 'Customer identity' }, { id: 'user-b', name: 'User B', description: 'Customer identity' }, { id: 'admin', name: 'Administrator', description: 'Privileged identity' }],
-    roles: [{ id: 'customer', name: 'CUSTOMER', description: 'Customer role' }, { id: 'administrator', name: 'ADMIN', description: 'Administrator role' }],
-    resources: [{ id: 'invoice-101', name: 'Invoice 101', description: 'Invoice owned by User A' }, { id: 'invoice-202', name: 'Invoice 202', description: 'Invoice owned by User B' }],
-    identityRoles: [{ identityId: 'user-a', roleId: 'customer' }, { identityId: 'user-b', roleId: 'customer' }, { identityId: 'admin', roleId: 'administrator' }],
-    ownerships: [{ identityId: 'user-a', resourceId: 'invoice-101' }, { identityId: 'user-b', resourceId: 'invoice-202' }],
-    endpointAccesses: [{ endpointId: 'GET:/api/invoices/{id}', resourceId: 'invoice-101' }, { endpointId: 'GET:/api/invoices/{id}', resourceId: 'invoice-202' }, { endpointId: 'POST:/api/invoices/{id}/approve', resourceId: 'invoice-101' }],
-    endpointRoleRequirements: [{ endpointId: 'POST:/api/invoices/{id}/approve', roleId: 'administrator' }],
-    endpoints: [{ path: '/api/invoices/{id}', method: 'GET', operationId: 'getInvoice', summary: 'Get invoice', tags: ['invoices'], parameterCount: 1, requestBodyRequired: false }, { path: '/api/invoices/{id}/approve', method: 'POST', operationId: 'approveInvoice', summary: 'Approve invoice', tags: ['invoices'], parameterCount: 1, requestBodyRequired: false }],
-    workflowStates: [{ id: 'pending', name: 'PENDING', description: 'Awaiting approval' }, { id: 'approved', name: 'APPROVED', description: 'Approved invoice' }],
-    workflowTransitions: [{ fromStateId: 'pending', toStateId: 'approved' }],
-    endpointWorkflowPolicies: [{ endpointId: 'POST:/api/invoices/{id}/approve', requiredStateId: 'pending', resultingStateId: 'approved' }],
+  const [customDefinition, setCustomDefinition] = const [customDefinition, setCustomDefinition] = useState(JSON.stringify({
+
+  identities: [
+    { id: 'alice', name: 'Alice', description: 'Customer benchmark identity' },
+    { id: 'bob', name: 'Bob', description: 'Customer benchmark identity' },
+    { id: 'admin', name: 'Administrator', description: 'Privileged benchmark identity' },
+  ],
+  roles: [
+    { id: 'customer', name: 'CUSTOMER', description: 'Customer role' },
+    { id: 'administrator', name: 'ADMIN', description: 'Administrator role' },
+  ],
+  resources: [
+    { id: 'account-203', name: 'Alice account 203', description: 'Synthetic account owned by Alice' },
+    { id: 'account-204', name: 'Bob account 204', description: 'Synthetic account owned by Bob' },
+    { id: 'payments', name: 'Payments', description: 'Payment resources used for approval authorization checks' },
+  ],
+  identityRoles: [
+    { identityId: 'alice', roleId: 'customer' },
+    { identityId: 'bob', roleId: 'customer' },
+    { identityId: 'admin', roleId: 'administrator' },
+  ],
+  ownerships: [
+    { identityId: 'alice', resourceId: 'account-203' },
+    { identityId: 'bob', resourceId: 'account-204' },
+  ],
+  endpointAccesses: [
+    { endpointId: 'GET:/api/accounts/{id}', resourceId: 'account-203' },
+    { endpointId: 'GET:/api/accounts/{id}', resourceId: 'account-204' },
+    { endpointId: 'POST:/api/payments/{id}/approve', resourceId: 'payments' },
+  ],
+  endpointRoleRequirements: [
+    { endpointId: 'POST:/api/payments/{id}/approve', roleId: 'administrator' },
+  ],
+  endpoints: [
+    { path: '/api/accounts/{id}', method: 'GET', operationId: 'getAccountById', summary: 'Get account by ID', tags: ['accounts'], parameterCount: 1, requestBodyRequired: false },
+    { path: '/api/payments/{id}/approve', method: 'POST', operationId: 'approvePayment', summary: 'Approve payment', tags: ['payments'], parameterCount: 1, requestBodyRequired: false },
+  ],
+  workflowStates: [
+    { id: 'pending', name: 'PENDING', description: 'Payment awaiting approval' },
+    { id: 'approved', name: 'APPROVED', description: 'Payment approved by an administrator' },
+  ],
+  workflowTransitions: [
+    { fromStateId: 'pending', toStateId: 'approved' },
+  ],
+  endpointWorkflowPolicies: [
+    { endpointId: 'POST:/api/payments/{id}/approve', requiredStateId: 'pending', resultingStateId: 'approved' },
+  ],
+
   }, null, 2))
 
   useEffect(() => {
