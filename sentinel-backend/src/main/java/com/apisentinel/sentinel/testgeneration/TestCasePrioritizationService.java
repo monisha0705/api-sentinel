@@ -174,7 +174,7 @@ public class TestCasePrioritizationService {
     private boolean pathMatches(String template, String concrete) {
         if (concrete == null) return false;
         java.util.regex.Matcher matcher = java.util.regex.Pattern
-                .compile("\\\\{[^/{}]+\\\\}").matcher(template);
+                .compile("\\{[^/{}]+\\}").matcher(template);
         StringBuilder regex = new StringBuilder("^");
         int offset = 0;
         while (matcher.find()) {
