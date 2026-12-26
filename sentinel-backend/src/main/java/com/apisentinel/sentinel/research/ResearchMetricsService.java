@@ -3,6 +3,8 @@ package com.apisentinel.sentinel.research;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Map;
+import java.util.LinkedHashMap;
 
 /**
  * Computes deterministic metrics for a labelled benchmark. Each position in
@@ -42,6 +44,30 @@ public class ResearchMetricsService {
 
         return new ResearchMetrics(tp, fp, tn, fn,
                 precision, recall, f1, accuracy);
+    }
+
+
+    /**
+     * Calculates metrics for multiple prediction strategies against the same
+     * reviewed ground-truth labels. It does not run or label experiments.
+     */
+    public Map<String, ResearchMetrics> compare(
+            List<Boolean> groundTruth,
+            Map<String, List<Boolean>> predictionsByStrategy) {
+        if (predictionsByStrategy == null || predictionsByStrategy.isEmpty()) {
+            throw new IllegalArgumentException("At least one strategy prediction set is required");
+        }
+        Map<String, ResearchMetrics> results = new LinkedHashMap<>();
+        predictionsByStrategy.entrySet().stream()
+                .sorted(Map.Entry.comparingByKey())
+                .forEach(entry -> {
+                    if (entry.getKey() == null || entry.getKey().isBlank()) {
+                        throw new IllegalArgumentException("Strategy names must not be blank");
+                    }
+                    results.put(entry.getKey(),
+                            evaluate(groundTruth, entry.getValue()));
+                });
+        return results;
     }
 
     private double ratio(int numerator, int denominator) {
