@@ -110,7 +110,7 @@ The configurable graph is an explicit security model supplied by the operator. O
 - Generate BFLA tests from endpoint role requirements and identities that lack the required role.
 - Generate comparable `RULE_BASED`, `GRAPH_GUIDED`, and deduplicated `HYBRID` test sets from the same explicit security model, with generation counts and elapsed time.
 - Prioritize generated test cases using deterministic vulnerability-class and operation-risk heuristics, with a score and rationale.
-- Explicitly execute generated strategy sets against the configured allowlisted target and persist each strategy as a separate execution-history run.
+- Explicitly execute generated strategy sets against the configured allowlisted target, persist each strategy as a separate execution-history run, and automatically detect and persist BOLA/BFLA findings from the results.
 - Resolve a single endpoint path parameter from an associated resource identifier so generated requests use concrete paths.
 - Support custom identity and role names without requiring Alice, Bob, or a CUSTOMER role.
 
@@ -581,7 +581,7 @@ The following scanner endpoints are implemented in the current backend.
 | POST | `/api/v1/tests/generate/configurable` | Generate BOLA/BFLA cases from an explicit security graph model |
 | POST | `/api/v1/tests/generate/strategies` | Generate comparable RULE_BASED, GRAPH_GUIDED, and HYBRID test sets |
 | POST | `/api/v1/tests/prioritize` | Rank generated test cases using transparent deterministic triage heuristics |
-| POST | `/api/v1/tests/execute/strategies` | Explicitly execute each generated strategy set and persist separate run history |
+| POST | `/api/v1/tests/execute/strategies` | Execute each strategy set, persist separate run history, and detect/persist BOLA/BFLA findings |
 | POST | `/api/v1/tests/execute` | Execute supplied test cases and persist execution history |
 | GET | `/api/v1/tests/history` | Retrieve the latest 200 persisted HTTP and workflow-step executions |
 | POST | `/api/v1/tests/execute/stateful` | Execute the stateful payment approval benchmark scenario |
