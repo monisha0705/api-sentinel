@@ -92,7 +92,7 @@ public class HttpTestExecutionService {
                 );
             }
 
-            if (endpoint.matches("/api/payments/[^/]+/approve")) {
+            if ("POST".equals(method) && endpoint.matches("/api/payments/[^/]+/approve")) {
 
                 String fixtureIdentity =
                         identity.equalsIgnoreCase("admin")
