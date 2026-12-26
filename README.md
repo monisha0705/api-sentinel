@@ -118,16 +118,17 @@ The configurable graph is an explicit security model supplied by the operator. O
 
 - Execute generated test cases against the configured target host.
 - Use benchmark credentials or per-identity credentials configured outside the graph model.
-- Capture observed HTTP status, response evidence, and execution timestamps. Strategy-level execution duration is reported separately.
+- Capture observed HTTP status, response evidence, and execution timestamps. Strategy-level generation and execution durations are reported separately.
+- Continue batch execution when an individual request fails; failed requests are represented with status code 0 and persisted as unsuccessful execution records.
 - Persist recent HTTP test execution records with run identifiers and expose the latest 200 records.
 - Keep endpoint requests on the configured target host and apply request timeouts.
 
 ### Stateful workflow testing
 
-- Create a payment.
-- Attempt unauthorized payment approval.
-- Retrieve the payment.
-- Evaluate its resulting state.
+- Execute the dedicated Sentinel Bank payment authorization scenario.
+- Execute operator-defined sequential workflows with initial and final state-read oracles.
+- Check workflow invariants and expected HTTP responses.
+- Persist generic workflow action and state-verification requests in execution history.
 
 ### Finding detection and persistence
 
@@ -145,6 +146,8 @@ The React frontend provides views for:
 - Security graph.
 - Test runs.
 - Persisted findings.
+- Research evaluation metrics and strategy comparisons.
+- Test prioritization and multi-strategy generation/execution results.
 
 The implementation scope and remaining research work are described in [Implementation Status and Limitations](#17-implementation-status-and-limitations).
 
