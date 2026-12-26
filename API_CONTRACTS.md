@@ -536,7 +536,45 @@ Request body for create/update:
 
 The graph definition is validated by the same configurable graph builder before persistence. Target URLs must be HTTP(S), include a host, and exclude embedded credentials, query strings, and fragments. Project target URLs are configuration metadata; they do not override the scanner's independently enforced host allowlist or execution target setting. Missing project IDs return 404.
 
-## 5. Sentinel Bank benchmark API
+### 4.21 Repeated strategy-generation experiments
+
+**POST** `/api/v1/research/experiments/generation`
+
+Runs repeated *generation-only* trials for the supplied graph definition. It does not execute HTTP requests or establish vulnerability-detection accuracy.
+
+Request body:
+
+```json
+{
+  "name": "Strategy generation comparison",
+  "definition": {
+    "identities": [],
+    "roles": [],
+    "resources": [],
+    "identityRoles": [],
+    "ownerships": [],
+    "endpointAccesses": [],
+    "endpointRoleRequirements": [],
+    "endpoints": [],
+    "workflowStates": [],
+    "workflowTransitions": [],
+    "endpointWorkflowPolicies": []
+  },
+  "strategies": ["RULE_BASED", "GRAPH_GUIDED", "HYBRID"],
+  "repetitions": 5,
+  "randomSeed": 20261226
+}
+```
+
+The repetition count defaults to 5 and is limited to 1–30. Strategy execution order is shuffled independently for each repetition using the recorded seed. The result includes the experiment ID, seed, trial order, per-strategy total and mean generated test counts, mean generation time, standard deviation, and min/max generation time. The experiment request and result are persisted in `generation_experiments`.
+
+**GET** `/api/v1/research/experiments` lists saved experiments, newest first.
+
+**GET** `/api/v1/research/experiments/{id}` retrieves one saved experiment.
+
+These measurements describe test-generation runtime only. They do not reset a target, execute generated HTTP requests, measure detector precision/recall, or substitute for controlled vulnerability-detection trials. JVM warm-up, host load, and runtime noise must be considered when interpreting timing results.
+
+\n## 5. Sentinel Bank benchmark API
 
 Sentinel Bank is the target application that the scanner exercises. Its routes are not scanner-management endpoints. The stateful workflow currently uses these target operations:
 
