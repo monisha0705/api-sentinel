@@ -657,8 +657,8 @@ The project distinguishes between implemented functionality and planned research
 |---|---|
 | Spring Boot scanner foundation | Implemented |
 | OpenAPI upload and parsing | Implemented |
-| Security graph construction | Implemented |
-| Rule-based BOLA/BFLA test generation | Implemented |
+| Benchmark and configurable security graph construction | Implemented |
+| Graph-guided BOLA/BFLA test generation from explicit relationships | Implemented |
 | HTTP request execution | Implemented |
 | Stateful payment test execution | Implemented |
 | Response and state validation | Implemented |
@@ -667,12 +667,12 @@ The project distinguishes between implemented functionality and planned research
 | Findings retrieval | Implemented |
 | Sentinel Bank payment workflow | Implemented |
 | Secure/vulnerable benchmark configuration | Implemented |
-| React frontend | Implemented foundation |
-| Advanced graph-guided generation | Planned extension |
+| React frontend for specification, graph, test, findings and metric workflows | Implemented |
+| Multi-hop graph traversal, workflow path exploration and test prioritization | Planned extension |
 | RULE_BASED / GRAPH_GUIDED / HYBRID comparison | Planned research extension |
 | Complete project and target management | Planned extension |
-| General-purpose identity and policy modelling | Planned extension |
-| Research experiment orchestration | Planned extension |
+| Explicit configurable identity, role, ownership and endpoint policy modelling | Implemented; automatic policy inference is not implemented |
+| Research metrics calculation from externally supplied labelled results | Implemented; experiment orchestration and strategy comparison remain planned |
 | Automated research reporting | Planned extension |
 
 **Status note:** Implemented means the functionality has been developed and verified in the current project. Planned means it is part of the intended architecture but is not yet established as implemented functionality.
@@ -763,4 +763,4 @@ The architecture is intended to evolve alongside the implementation. All researc
 
 ---
 
-**Architecture Status:** Core security testing pipeline implemented; advanced graph-guided research capabilities and broader platform functionality remain under development.
+**Architecture Status:** Core scanner, configurable security graph, graph-guided BOLA/BFLA generation, stateful benchmark workflow, findings, and frontend workflows implemented. Multi-hop workflow exploration, experiment orchestration, and broader platform management remain under development.
