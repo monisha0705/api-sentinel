@@ -108,6 +108,7 @@ The configurable graph is an explicit security model supplied by the operator. O
 
 - Generate BOLA tests from cross-identity resource ownership and endpoint access relationships.
 - Generate BFLA tests from endpoint role requirements and identities that lack the required role.
+- Generate comparable `RULE_BASED`, `GRAPH_GUIDED`, and deduplicated `HYBRID` test sets from the same explicit security model, with generation counts and elapsed time.
 - Resolve a single endpoint path parameter from an associated resource identifier so generated requests use concrete paths.
 - Support custom identity and role names without requiring Alice, Bob, or a CUSTOMER role.
 
@@ -573,6 +574,7 @@ The following scanner endpoints are implemented in the current backend.
 | POST | `/api/v1/graph/build/configurable` | Build a graph from caller-supplied identities, roles, resources, ownership and endpoint policies |
 | POST | `/api/v1/tests/generate` | Generate benchmark security test cases |
 | POST | `/api/v1/tests/generate/configurable` | Generate BOLA/BFLA cases from an explicit security graph model |
+| POST | `/api/v1/tests/generate/strategies` | Generate comparable RULE_BASED, GRAPH_GUIDED, and HYBRID test sets |
 | POST | `/api/v1/tests/execute` | Execute supplied test cases and persist execution history |
 | GET | `/api/v1/tests/history` | Retrieve the latest 200 persisted HTTP and workflow-step executions |
 | POST | `/api/v1/tests/execute/stateful` | Execute the stateful payment approval benchmark scenario |
@@ -701,11 +703,11 @@ The project currently has a working security testing foundation.
 | Sentinel Bank payment workflow | Implemented |
 | React frontend foundation | Implemented |
 | Explicit configurable identity, role, resource and endpoint policy graph input | Implemented API foundation |
-| Expanded workflow and policy modelling | Planned extension |
+| Expanded workflow and policy modelling | Partially implemented; explicit workflow states, transitions, policies and operator-defined state-oracle scenarios are supported |
 | Advanced graph exploration and prioritization | Planned extension |
-| Complete comparison of RULE_BASED, GRAPH_GUIDED, and HYBRID | Planned research extension |
-| Research metric calculation from labelled results | Implemented API foundation |
-| Research experiment orchestration and baseline strategy execution | Planned extension |
+| Multi-strategy test generation (RULE_BASED, GRAPH_GUIDED, HYBRID) | Implemented API foundation; generation outputs include counts and single-run elapsed time |
+| Research metric calculation and comparison from labelled results | Implemented API foundation; manually supplied ground truth and predictions are required |
+| Automated end-to-end research experiment orchestration and baseline execution | Planned extension; generated strategy sets are not automatically executed as a controlled experiment |
 | Automated research reporting | Planned extension |
 | Production deployment and hardening | Planned extension |
 
