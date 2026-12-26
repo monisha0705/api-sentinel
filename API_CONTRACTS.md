@@ -201,7 +201,7 @@ Content type: `application/json`
 
 Request body: the same `SecurityGraphDefinition` structure as section 4.3.
 
-Successful response: `200 OK`, a JSON array of `SecurityTestCase` objects. The generator uses the supplied identity-role, ownership, endpoint-access and endpoint-role relationships to produce applicable BOLA and BFLA test cases. BOLA generation applies to any identity with at least one `OWNS` relationship; it does not require a benchmark-specific role name. BFLA generation uses the endpoint's `REQUIRES_ROLE` relationships.
+Successful response: `200 OK`, a JSON array of `SecurityTestCase` objects. The generator uses the supplied identity-role, ownership, endpoint-access and endpoint-role relationships to produce applicable BOLA and BFLA test cases. Current BOLA generation is read-oriented and targets GET endpoints; mutation-oriented BOLA generation for PUT, PATCH, and DELETE remains a limitation. BOLA generation applies to any identity with at least one `OWNS` relationship; it does not require a benchmark-specific role name. BFLA generation uses the endpoint's `REQUIRES_ROLE` relationships.
 
 ### 4.5 Generate test sets using multiple strategies
 
