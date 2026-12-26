@@ -477,6 +477,8 @@ The scanner backend's controller contracts listed above do not define the planne
 
 The benchmark target has its own test identities and authorization behavior. Do not confuse benchmark identity credentials with scanner-platform user authentication.
 
+The scanner's HTTP executor accepts only exact hosts listed in `sentinel.target.allowed-hosts`. Loopback development targets may use HTTP; non-loopback targets must use HTTPS because Basic Authentication credentials are sent with requests. Endpoint paths are constrained to the configured target origin. Add remote hosts only for targets you own or are explicitly authorized to assess.
+
 ## 7. Error handling and status codes
 
 The specification upload controller returns:
