@@ -12,8 +12,8 @@ public record GenerationExperimentResult(UUID experimentId, String name, int rep
     public record StrategyStatistics(int totalGeneratedTests, double meanGeneratedTests,
                                      double meanGenerationTimeMillis,
                                      double standardDeviationGenerationTimeMillis,
-                                     long minimumGenerationTimeMillis,
-                                     long maximumGenerationTimeMillis) {}
+                                     double minimumGenerationTimeMillis,
+                                     double maximumGenerationTimeMillis) {}
     public record TrialResult(int repetition, int executionOrder, String strategy,
-                              int generatedTestCount, long generationTimeMillis) {}
+                              int generatedTestCount, double generationTimeMillis) {}
 }
