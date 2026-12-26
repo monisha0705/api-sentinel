@@ -10,6 +10,7 @@ import com.apisentinel.sentinel.testgeneration.TestExecutionResult;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.time.Instant;
 
 @RestController
 @RequestMapping("/api/v1/tests")
@@ -58,7 +59,7 @@ public class TestGenerationStrategyController {
             List<SecurityTestCase> testCases = strategy.testCases();
             long executionStarted = System.nanoTime();
             List<TestExecutionResult> results = testCases.stream()
-                    .map(executionService::execute)
+                    .map(this::executeSafely)
                     .toList();
             long executionTimeMillis = (System.nanoTime() - executionStarted) / 1_000_000L;
             if (!results.isEmpty()) {
@@ -74,6 +75,22 @@ public class TestGenerationStrategyController {
                     passed,
                     results);
         }).toList();
+    }
+
+    private TestExecutionResult executeSafely(SecurityTestCase testCase) {
+        try {
+            return executionService.execute(testCase);
+        } catch (RuntimeException exception) {
+            return new TestExecutionResult(
+                    testCase.testId(),
+                    testCase.identity(),
+                    testCase.endpoint(),
+                    testCase.expectedStatus(),
+                    0,
+                    false,
+                    "Execution failed before an HTTP response was received.",
+                    Instant.now());
+        }
     }
 
     public record StrategyExecutionResult(
