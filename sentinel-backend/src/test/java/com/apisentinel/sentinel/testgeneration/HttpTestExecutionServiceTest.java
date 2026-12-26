@@ -325,6 +325,27 @@ class HttpTestExecutionServiceTest {
         assertThrows(IllegalArgumentException.class, () -> executionService.execute(testCase));
     }
 
+
+    @Test
+    void shouldRejectTargetsOutsideExplicitHostAllowlistBeforeNetworkAccess() {
+        ReflectionTestUtils.setField(
+                executionService, "targetBaseUrl", "http://example.invalid:8081"
+        );
+        ReflectionTestUtils.setField(
+                executionService, "allowedTargetHosts", "127.0.0.1,localhost"
+        );
+
+        SecurityTestCase testCase = createTestCase(
+                "alice", "/api/accounts/202", 200
+        );
+
+        IllegalStateException error = assertThrows(
+                IllegalStateException.class,
+                () -> executionService.execute(testCase)
+        );
+        assertTrue(error.getCause().getMessage().contains("not allowlisted"));
+    }
+
     private SecurityTestCase createTestCase(
             String identity,
             String endpoint,
