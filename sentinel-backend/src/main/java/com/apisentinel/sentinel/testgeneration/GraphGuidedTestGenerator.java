@@ -158,8 +158,6 @@ public class GraphGuidedTestGenerator {
 
             String method = endpointId.substring(0, separatorIndex);
             String path = endpointId.substring(separatorIndex + 1);
-
-            String path = endpointId.substring(separatorIndex + 1);
             java.util.regex.Matcher matcher = java.util.regex.Pattern
                     .compile("\\{[^/{}]+\\}").matcher(path);
             boolean hasPathParameter = matcher.find();
