@@ -661,7 +661,7 @@ The project distinguishes between implemented functionality and planned research
 | HTTP and workflow execution history persistence | Implemented |
 | Research metric calculation including false positive rate | Implemented API |
 | Strategy prediction comparison against supplied ground truth | Implemented API/UI |
-| On-demand execution of multiple strategy sets | Implemented; 100-request cap, per-strategy history, automatic BOLA/BFLA finding detection and persistence; no target reset or repeated controlled HTTP trials |\n| Repeated generation-only experiments | Implemented; seeded randomized strategy order, 1–30 repetitions, persisted trials and aggregate generation timing statistics |
+| On-demand execution of multiple strategy sets | Implemented; 100-request cap, per-strategy history, automatic BOLA/BFLA finding detection and persistence; no target reset or repeated controlled HTTP trials |\n| Repeated generation-only experiments | Implemented; seeded randomized strategy order, 1–30 repetitions, persisted trials and aggregate generation timing statistics |\n| Generation experiment evidence export | Implemented CSV export of persisted per-trial generation measurements |
 | React frontend for specification, graph, test, findings, prioritization and metric workflows | Implemented |
 | Persistent project and target configuration management | Implemented API and React workspace; credentials are not stored |\n| Persisted reusable security graph snapshots | Implemented as validated serialized graph definitions in project records |
 | Persisted graph snapshots and policy management | Planned extension |
@@ -722,7 +722,7 @@ The following items are the remaining engineering extensions. Core scanner, benc
 
 - Persisted ground-truth scenario catalogue.
 - Finding and execution evidence export.
-- Automated metric and experiment report export.
+- Automated detector-evaluation and cross-run HTTP experiment reporting; generation trial CSV export is implemented.
 
 ### Stage 6 — Operational Extensions
 
