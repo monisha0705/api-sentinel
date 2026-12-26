@@ -95,6 +95,33 @@ public class GenerationExperimentService {
         }
     }
 
+
+    @Transactional(readOnly = true)
+    public String exportCsv(UUID id) {
+        GenerationExperimentResult result = get(id);
+        StringBuilder csv = new StringBuilder(
+                "experiment_id,name,seed,repetitions,trial,repetition,execution_order,strategy,generated_test_count,generation_time_ms\\n");
+        for (GenerationExperimentResult.TrialResult trial : result.trials()) {
+            csv.append(csv(result.experimentId().toString())).append(',')
+                    .append(csv(result.name())).append(',')
+                    .append(result.randomSeed()).append(',')
+                    .append(result.repetitions()).append(',')
+                    .append(csv(result.experimentId() + "-" + trial.executionOrder())).append(',')
+                    .append(trial.repetition()).append(',')
+                    .append(trial.executionOrder()).append(',')
+                    .append(csv(trial.strategy())).append(',')
+                    .append(trial.generatedTestCount()).append(',')
+                    .append(String.format(Locale.ROOT, "%.6f", trial.generationTimeMillis()))
+                    .append('\\n');
+        }
+        return csv.toString();
+    }
+
+    private String csv(String value) {
+        String safe = value == null ? "" : value;
+        return "\\"" + safe.replace("\\"", "\\"\\"") + "\\"";
+    }
+
     @Transactional(readOnly = true)
     public List<GenerationExperimentResult> list() {
         return repository.findAllByOrderByCreatedAtDesc().stream().map(entity -> {
