@@ -335,6 +335,11 @@ public class SecurityGraphService {
         if (isBlank(value.id()) || isBlank(value.name())) {
             throw new IllegalArgumentException("Every " + kind + " requires an ID and name");
         }
+        if ("identity".equals(kind)
+                && !value.id().matches("[A-Za-z0-9_.-]{1,100}")) {
+            throw new IllegalArgumentException(
+                    "Identity IDs must contain only letters, digits, underscore, dot, or hyphen (maximum 100 characters)");
+        }
         if (index.putIfAbsent(value.id(), value) != null) {
             throw new IllegalArgumentException("Duplicate " + kind + " ID: " + value.id());
         }
