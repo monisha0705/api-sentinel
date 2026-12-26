@@ -114,6 +114,13 @@ public class SecurityGraphService {
         connect(graph, alice, aliceAccount, RelationshipType.OWNS);
         connect(graph, bob, bobAccount, RelationshipType.OWNS);
 
+        // Validate endpoint summaries before dereferencing them.
+        if (endpoints != null && endpoints.stream().anyMatch(endpoint ->
+                endpoint == null || isBlank(endpoint.method()) || isBlank(endpoint.path()))) {
+            throw new IllegalArgumentException(
+                    "Every benchmark endpoint requires an HTTP method and path");
+        }
+
         // API endpoint nodes and relationships
         if (endpoints != null) {
 
@@ -206,12 +213,6 @@ public class SecurityGraphService {
                     }
                 }
             }
-        }
-
-        if (endpoints != null && endpoints.stream().anyMatch(endpoint ->
-                endpoint == null || isBlank(endpoint.method()) || isBlank(endpoint.path()))) {
-            throw new IllegalArgumentException(
-                    "Every benchmark endpoint requires an HTTP method and path");
         }
 
         return graph;
