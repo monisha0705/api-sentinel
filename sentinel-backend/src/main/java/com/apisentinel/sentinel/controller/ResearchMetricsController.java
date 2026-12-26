@@ -24,6 +24,9 @@ public class ResearchMetricsController {
      */
     @PostMapping("/metrics")
     public ResearchMetrics evaluate(@RequestBody ResearchMetricsRequest request) {
+        if (request == null) {
+            throw new IllegalArgumentException("Research metrics request is required");
+        }
         return metricsService.evaluate(request.groundTruth(), request.predictions());
     }
 
@@ -31,6 +34,9 @@ public class ResearchMetricsController {
     @PostMapping("/metrics/compare")
     public Map<String, ResearchMetrics> compare(
             @RequestBody ResearchComparisonRequest request) {
+        if (request == null) {
+            throw new IllegalArgumentException("Research comparison request is required");
+        }
         return metricsService.compare(
                 request.groundTruth(), request.predictionsByStrategy());
     }
