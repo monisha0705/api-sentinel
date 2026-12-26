@@ -21,7 +21,7 @@
     <properties>
         <java.version>21</java.version>
         <swagger-parser.version>2.1.25</swagger-parser.version>
-        <jgrapht.version>1.5.2</jgrapht.version>
+        <jgrapht.version>1.5.3</jgrapht.version>
     </properties>
 
     <dependencies>
