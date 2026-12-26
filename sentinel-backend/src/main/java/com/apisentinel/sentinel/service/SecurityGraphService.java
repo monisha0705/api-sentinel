@@ -229,14 +229,17 @@ public class SecurityGraphService {
         Map<String, GraphNode> endpointsById = new LinkedHashMap<>();
 
         for (var item : safe(definition.identities())) {
+            if (item == null) throw new IllegalArgumentException("Identity entries cannot be null");
             addUnique(graph, identities,
                     node(item.id(), NodeType.IDENTITY, item.name(), item.description()), "identity");
         }
         for (var item : safe(definition.roles())) {
+            if (item == null) throw new IllegalArgumentException("Role entries cannot be null");
             addUnique(graph, roles,
                     node(item.id(), NodeType.ROLE, item.name(), item.description()), "role");
         }
         for (var item : safe(definition.resources())) {
+            if (item == null) throw new IllegalArgumentException("Resource entries cannot be null");
             addUnique(graph, resources,
                     node(item.id(), NodeType.RESOURCE, item.name(), item.description()), "resource");
         }
@@ -255,18 +258,22 @@ public class SecurityGraphService {
         }
 
         for (var assignment : safe(definition.identityRoles())) {
+            if (assignment == null) throw new IllegalArgumentException("Identity-role entries cannot be null");
             connect(graph, require(identities, assignment.identityId(), "identity"),
                     require(roles, assignment.roleId(), "role"), RelationshipType.HAS_ROLE);
         }
         for (var ownership : safe(definition.ownerships())) {
+            if (ownership == null) throw new IllegalArgumentException("Ownership entries cannot be null");
             connect(graph, require(identities, ownership.identityId(), "identity"),
                     require(resources, ownership.resourceId(), "resource"), RelationshipType.OWNS);
         }
         for (var access : safe(definition.endpointAccesses())) {
+            if (access == null) throw new IllegalArgumentException("Endpoint-access entries cannot be null");
             connect(graph, require(endpointsById, access.endpointId(), "endpoint"),
                     require(resources, access.resourceId(), "resource"), RelationshipType.ACCESSES);
         }
         for (var requirement : safe(definition.endpointRoleRequirements())) {
+            if (requirement == null) throw new IllegalArgumentException("Endpoint-role entries cannot be null");
             connect(graph, require(endpointsById, requirement.endpointId(), "endpoint"),
                     require(roles, requirement.roleId(), "role"), RelationshipType.REQUIRES_ROLE);
         }
@@ -295,7 +302,7 @@ public class SecurityGraphService {
 
     private static GraphNode require(
             Map<String, GraphNode> index, String id, String kind) {
-        GraphNode value = index.get(id);
+        GraphNode value = isBlank(id) ? null : index.get(id);
         if (value == null) {
             throw new IllegalArgumentException("Unknown " + kind + " reference: " + id);
         }
