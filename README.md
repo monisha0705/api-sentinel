@@ -595,7 +595,7 @@ The following scanner endpoints are implemented in the current backend.
 | POST | `/api/v1/research/metrics` | Calculate metrics for one completed labelled result set |
 | POST | `/api/v1/research/metrics/compare` | Compare multiple completed strategy prediction sets against shared ground truth |\n| POST | `/api/v1/research/experiments/generation` | Run reproducible repeated generation-only trials with randomized strategy order and aggregate timing statistics |
 | GET | `/api/v1/research/experiments` | List persisted generation experiments |
-| GET | `/api/v1/research/experiments/{id}` | Retrieve one persisted generation experiment |
+| GET | `/api/v1/research/experiments/{id}` | Retrieve one persisted generation experiment |\n| GET | `/api/v1/research/experiments/{id}/export` | Export per-trial generation measurements as CSV |
 
 For request and response structures, see [API_CONTRACTS.md](API_CONTRACTS.md).
 
@@ -723,7 +723,7 @@ The project currently has a working security testing foundation.
 | Multi-strategy generation and explicit execution (RULE_BASED, GRAPH_GUIDED, HYBRID) | Implemented API/UI foundation; timings and execution history are returned, and BOLA/BFLA findings are automatically detected and persisted |
 | Research metric calculation and comparison from labelled results | Implemented API foundation; manually supplied ground truth and predictions are required |
 | Generation-only experiment orchestration | Implemented; seeded randomized strategy order, 1–30 repetitions, persisted trials and aggregate timing statistics |\n| Controlled repeated HTTP experiments | Partially implemented; strategy execution exists, while safe target reset and repeated detector-outcome aggregation remain planned |
-| Automated research reporting | Planned extension |
+| Generation experiment trial export | Implemented CSV export for persisted generation-only trials |\n| Automated detector evaluation reporting | Planned extension |
 | Production deployment and hardening | Planned extension |
 
 ### Research limitations
