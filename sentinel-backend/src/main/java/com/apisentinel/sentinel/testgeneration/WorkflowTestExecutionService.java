@@ -7,6 +7,8 @@ import org.springframework.stereotype.Service;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
 @Service
 public class WorkflowTestExecutionService {
@@ -99,6 +101,15 @@ public class WorkflowTestExecutionService {
         if (scenario.steps().stream().anyMatch(step -> step == null
                 || blank(step.testId()) || blank(step.method()) || blank(step.endpoint()))) {
             throw new IllegalArgumentException("Every workflow step requires a test ID, method, and endpoint");
+        }
+        Set<String> testIds = new HashSet<>();
+        testIds.add(scenario.scenarioId() + "-INITIAL");
+        testIds.add(scenario.scenarioId() + "-FINAL");
+        for (WorkflowTestScenario.WorkflowStep step : scenario.steps()) {
+            if (!testIds.add(step.testId())) {
+                throw new IllegalArgumentException(
+                        "Workflow step test IDs must be unique and must not use reserved state-read IDs");
+            }
         }
     }
 
