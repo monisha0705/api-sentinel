@@ -112,7 +112,7 @@ public class GraphGuidedTestGenerator {
                                     + "-" + endpointKey,
                             "BOLA",
                             identity.id(),
-                            "GET",
+                            endpointMethod,
                             endpointPath,
                             resource.id(),
                             identity.name()
