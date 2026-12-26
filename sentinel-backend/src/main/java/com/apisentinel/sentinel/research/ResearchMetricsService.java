@@ -41,9 +41,10 @@ public class ResearchMetricsService {
                 ? 0.0
                 : 2.0 * precision * recall / (precision + recall);
         double accuracy = ratio(tp + tn, groundTruth.size());
+        double falsePositiveRate = ratio(fp, fp + tn);
 
         return new ResearchMetrics(tp, fp, tn, fn,
-                precision, recall, f1, accuracy);
+                precision, recall, f1, accuracy, falsePositiveRate);
     }
 
 
