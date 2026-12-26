@@ -23,7 +23,8 @@ public class WorkflowTestExecutionService {
         List<TestExecutionResult> results = new ArrayList<>();
 
         TestExecutionResult initialRead = httpExecutor.execute(stateReadCase(
-                scenario, scenario.scenarioId() + "-INITIAL"));
+                scenario, scenario.scenarioId() + "-INITIAL",
+                scenario.expectedInitialState()));
         results.add(initialRead);
         if (initialRead.actualStatus() != 200) {
             throw new IllegalStateException(
@@ -46,7 +47,8 @@ public class WorkflowTestExecutionService {
         }
 
         TestExecutionResult finalRead = httpExecutor.execute(stateReadCase(
-                scenario, scenario.scenarioId() + "-FINAL"));
+                scenario, scenario.scenarioId() + "-FINAL",
+                scenario.expectedFinalState()));
         results.add(finalRead);
         if (finalRead.actualStatus() != 200) {
             throw new IllegalStateException(
@@ -63,12 +65,13 @@ public class WorkflowTestExecutionService {
                 List.copyOf(results), Instant.now());
     }
 
-    private SecurityTestCase stateReadCase(WorkflowTestScenario scenario, String testId) {
+    private SecurityTestCase stateReadCase(
+            WorkflowTestScenario scenario, String testId, String expectedState) {
         return new SecurityTestCase(
                 testId, "STATE_VERIFICATION", scenario.identity(), "GET",
                 scenario.stateEndpoint(), scenario.scenarioId(),
                 "Read workflow state for " + scenario.scenarioName(),
-                200, null, null, scenario.expectedFinalState());
+                200, null, null, expectedState);
     }
 
     private String readState(String responseBody, String pointer) {
