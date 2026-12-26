@@ -248,6 +248,15 @@ public class SecurityGraphService {
                 throw new IllegalArgumentException("Every endpoint requires a path and HTTP method");
             }
             String method = endpoint.method().toUpperCase(Locale.ROOT);
+            if (!List.of("GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS")
+                    .contains(method)) {
+                throw new IllegalArgumentException("Unsupported HTTP method: " + method);
+            }
+            if (!endpoint.path().startsWith("/") || endpoint.path().startsWith("//")
+                    || endpoint.path().contains("?") || endpoint.path().contains("#")
+                    || endpoint.path().contains("\\\\")) {
+                throw new IllegalArgumentException("Endpoint path must be an absolute API path");
+            }
             String id = method + ":" + endpoint.path();
             GraphNode value = node(id, NodeType.ENDPOINT,
                     method + " " + endpoint.path(), endpoint.summary());
