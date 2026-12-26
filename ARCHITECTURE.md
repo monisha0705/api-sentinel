@@ -461,11 +461,11 @@ API Sentinel and Sentinel Bank use separate PostgreSQL databases.
 
 **Database:** `api_sentinel_db`
 
-The implemented migrations create the `security_findings` and `test_execution_history` tables.
+The implemented migrations create `security_findings`, `test_execution_history`, and `security_projects`. The `security_projects` table stores project metadata, an optional target base URL, and a serialized validated security graph definition. Credentials are never stored in project snapshots.
 
 The findings table persists detected security issues and indexes severity, vulnerability type, and detection timestamp. The execution-history table stores per-request results, response evidence, and run IDs, with indexes for run grouping and recent-history retrieval.
 
-The complete research-oriented data model is broader than the currently implemented database schema.
+The project API provides create, list, retrieve, update, and delete operations for reusable project/target configuration and graph snapshots. The graph is reconstructed from its persisted definition when loaded; graph nodes and edges are not yet normalized into separate relational tables.
 
 Potential future entities include:
 
@@ -650,7 +650,7 @@ The project distinguishes between implemented functionality and planned research
 | Spring Boot scanner foundation and OpenAPI parsing | Implemented |
 | Benchmark and configurable security graph construction | Implemented API; graph models are request-supplied, not persisted |
 | Typed graph relationships including workflow states and transitions | Implemented |
-| Graph-guided BOLA/BFLA test generation | Implemented; BOLA generation currently targets GET endpoints |
+| Graph-guided BOLA/BFLA test generation | Implemented; BOLA supports GET, PUT, PATCH and DELETE probes with a single path parameter |
 | RULE_BASED, GRAPH_GUIDED, and HYBRID test generation | Implemented |
 | Deterministic test prioritization with score and rationale | Implemented heuristic; not a probability model |
 | HTTP request execution with target host allowlist, remote HTTPS requirement, bounded batches, and per-request failure recording | Implemented |
@@ -663,9 +663,9 @@ The project distinguishes between implemented functionality and planned research
 | Strategy prediction comparison against supplied ground truth | Implemented API/UI |
 | On-demand execution of multiple strategy sets | Implemented; 100-request cap, per-strategy history, automatic BOLA/BFLA finding detection and persistence; no target reset or repeated controlled trials |
 | React frontend for specification, graph, test, findings, prioritization and metric workflows | Implemented |
-| Persistent project and target management | Planned extension |
+| Persistent project and target configuration management | Implemented API and React workspace; credentials are not stored |\n| Persisted reusable security graph snapshots | Implemented as validated serialized graph definitions in project records |
 | Persisted graph snapshots and policy management | Planned extension |
-| Mutation-oriented BOLA generation and multi-hop graph path exploration | Planned extension |
+| Mutation-oriented BOLA generation | Implemented for PUT, PATCH and DELETE; target-specific payload validation may require manual interpretation |\n| Bounded multi-hop graph path exploration | Implemented through POST /api/v1/graph/paths; maximum depth 8 and maximum 100 paths |
 | Adaptive graph prioritization | Planned extension |
 | Controlled repeated experiments, target reset, randomization and aggregate statistical reporting | Planned extension |
 | Automated research reporting/export | Planned extension |
@@ -744,4 +744,4 @@ The architecture is intended to evolve alongside the implementation. All researc
 
 ---
 
-**Architecture Status:** Core scanner, configurable security graph (including workflow states, transitions, and endpoint state policies), graph-guided BOLA/BFLA generation, configurable sequential workflow execution, stateful benchmark workflow, execution history, findings, and frontend workflows implemented. Multi-hop workflow exploration, experiment orchestration, and broader platform management remain under development.
+**Architecture Status:** Core scanner, configurable security graph (including workflow states, transitions, and endpoint state policies), graph-guided BOLA/BFLA generation, configurable sequential workflow execution, stateful benchmark workflow, execution history, findings, and frontend workflows implemented. Controlled experiment orchestration, adaptive graph prioritization, and automated reporting remain under development. Project/target configuration, graph snapshot persistence, mutation-oriented BOLA probes, and bounded graph path exploration have implementation support.
