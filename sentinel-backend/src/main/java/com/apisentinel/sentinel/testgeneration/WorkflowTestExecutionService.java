@@ -14,6 +14,8 @@ import java.util.Set;
 public class WorkflowTestExecutionService {
 
     private static final int MAX_WORKFLOW_STEPS = 50;
+    private static final Set<String> ALLOWED_METHODS = Set.of(
+            "GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS");
 
     private final HttpTestExecutionService httpExecutor;
     private final ObjectMapper objectMapper = new ObjectMapper();
@@ -93,7 +95,7 @@ public class WorkflowTestExecutionService {
     private void validate(WorkflowTestScenario scenario) {
         if (scenario == null || blank(scenario.scenarioId())
                 || blank(scenario.scenarioName()) || blank(scenario.identity())
-                || blank(scenario.stateEndpoint()) || blank(scenario.stateJsonPointer())
+                || !safeEndpoint(scenario.stateEndpoint()) || blank(scenario.stateJsonPointer())
                 || !scenario.stateJsonPointer().startsWith("/")
                 || blank(scenario.expectedInitialState())
                 || blank(scenario.expectedFinalState())
@@ -105,8 +107,12 @@ public class WorkflowTestExecutionService {
                     "A workflow is limited to " + MAX_WORKFLOW_STEPS + " action steps");
         }
         if (scenario.steps().stream().anyMatch(step -> step == null
-                || blank(step.testId()) || blank(step.method()) || blank(step.endpoint()))) {
-            throw new IllegalArgumentException("Every workflow step requires a test ID, method, and endpoint");
+                || blank(step.testId())
+                || blank(step.method())
+                || !ALLOWED_METHODS.contains(step.method().toUpperCase(java.util.Locale.ROOT))
+                || !safeEndpoint(step.endpoint()))) {
+            throw new IllegalArgumentException(
+                    "Every workflow step requires a test ID, supported HTTP method, and safe absolute API path");
         }
         Set<String> testIds = new HashSet<>();
         testIds.add(scenario.scenarioId() + "-INITIAL");
@@ -117,6 +123,15 @@ public class WorkflowTestExecutionService {
                         "Workflow step test IDs must be unique and must not use reserved state-read IDs");
             }
         }
+    }
+
+    private boolean safeEndpoint(String endpoint) {
+        return endpoint != null
+                && endpoint.startsWith("/")
+                && !endpoint.startsWith("//")
+                && !endpoint.contains("?")
+                && !endpoint.contains("#")
+                && !endpoint.contains("\\");
     }
 
     private boolean blank(String value) {
