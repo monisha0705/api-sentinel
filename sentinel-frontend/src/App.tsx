@@ -53,14 +53,6 @@ function App() {
   const [backendStatus, setBackendStatus] = useState<'checking' | 'connected' | 'unavailable'>('checking')
 
   useEffect(() => {
-    api.get<ExecutionHistoryItem[]>('/tests/history')
-      .then((response) => setExecutionHistory(response.data))
-      .catch((error) => console.error('Failed to load execution history:', error))
-
-    api.get<SecurityFinding[]>('/findings')
-      .then((response) => setFindings(response.data))
-      .catch((error) => console.error('Failed to load overview findings:', error))
-
     fetch('/actuator/health')
       .then((response) => {
         if (!response.ok) throw new Error('Backend health check failed')
@@ -69,6 +61,18 @@ function App() {
       .then(() => setBackendStatus('connected'))
       .catch(() => setBackendStatus('unavailable'))
   }, [])
+
+  useEffect(() => {
+    if (activePage !== 'Overview') return
+
+    api.get<ExecutionHistoryItem[]>('/tests/history')
+      .then((response) => setExecutionHistory(response.data))
+      .catch((error) => console.error('Failed to load execution history:', error))
+
+    api.get<SecurityFinding[]>('/findings')
+      .then((response) => setFindings(response.data))
+      .catch((error) => console.error('Failed to load overview findings:', error))
+  }, [activePage])
 
   return (
     <div className="flex min-h-screen bg-[#09090b] text-gray-200">
