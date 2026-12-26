@@ -120,7 +120,7 @@ public class FindingDetectionService {
                         + " | Expected HTTP: " + step.expectedStatus()
                         + " | Actual HTTP: " + step.actualStatus()
                         + " | Response: " + step.responseBody())
-                .reduce((first, second) -> first + "\\n\\n" + second)
+                .reduce((first, second) -> first + "\n\n" + second)
                 .orElse("");
 
         return List.of(new SecurityFinding(
