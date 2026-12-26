@@ -4,6 +4,7 @@ package com.apisentinel.sentinel.finding;
 import com.apisentinel.sentinel.testgeneration.SecurityTestCase;
 import com.apisentinel.sentinel.testgeneration.TestExecutionResult;
 import com.apisentinel.sentinel.testgeneration.StatefulPaymentTestExecutionService;
+import com.apisentinel.sentinel.testgeneration.WorkflowTestExecutionService;
 
 import org.springframework.stereotype.Service;
 
@@ -88,6 +89,44 @@ public class FindingDetectionService {
         }
 
         return findings;
+    }
+
+
+    public List<SecurityFinding> detectWorkflowFinding(
+            WorkflowTestExecutionService.WorkflowExecutionResult result) {
+        if (result == null || result.steps() == null || result.steps().size() < 3) {
+            return List.of();
+        }
+        TestExecutionResult action = result.steps().get(1);
+        boolean forbiddenActionAccepted = action.expectedStatus() == 403
+                && action.actualStatus() >= 200 && action.actualStatus() < 300;
+        boolean unexpectedFinalState = !result.invariantPreserved();
+        if (!forbiddenActionAccepted && !unexpectedFinalState) {
+            return List.of();
+        }
+
+        String evidence = result.steps().stream()
+                .map(step -> step.testId()
+                        + " | Expected HTTP: " + step.expectedStatus()
+                        + " | Actual HTTP: " + step.actualStatus()
+                        + " | Response: " + step.responseBody())
+                .reduce((first, second) -> first + "\\n\\n" + second)
+                .orElse("");
+
+        return List.of(new SecurityFinding(
+                "FINDING-" + result.scenarioId(),
+                "BUSINESS_LOGIC",
+                "HIGH",
+                result.identity(),
+                action.endpoint(),
+                result.scenarioId(),
+                "Workflow invariant violated: expected final state "
+                        + result.expectedFinalState() + " but observed "
+                        + result.finalState(),
+                action.expectedStatus(),
+                action.actualStatus(),
+                evidence,
+                Instant.now()));
     }
 
     public List<SecurityFinding> detectStatefulFinding(
