@@ -109,6 +109,7 @@ The configurable graph is an explicit security model supplied by the operator. O
 - Generate BOLA tests from cross-identity resource ownership and endpoint access relationships.
 - Generate BFLA tests from endpoint role requirements and identities that lack the required role.
 - Generate comparable `RULE_BASED`, `GRAPH_GUIDED`, and deduplicated `HYBRID` test sets from the same explicit security model, with generation counts and elapsed time.
+- Prioritize generated test cases using deterministic vulnerability-class and operation-risk heuristics, with a score and rationale.
 - Explicitly execute generated strategy sets against the configured allowlisted target and persist each strategy as a separate execution-history run.
 - Resolve a single endpoint path parameter from an associated resource identifier so generated requests use concrete paths.
 - Support custom identity and role names without requiring Alice, Bob, or a CUSTOMER role.
@@ -576,6 +577,7 @@ The following scanner endpoints are implemented in the current backend.
 | POST | `/api/v1/tests/generate` | Generate benchmark security test cases |
 | POST | `/api/v1/tests/generate/configurable` | Generate BOLA/BFLA cases from an explicit security graph model |
 | POST | `/api/v1/tests/generate/strategies` | Generate comparable RULE_BASED, GRAPH_GUIDED, and HYBRID test sets |
+| POST | `/api/v1/tests/prioritize` | Rank generated test cases using transparent deterministic triage heuristics |
 | POST | `/api/v1/tests/execute/strategies` | Explicitly execute each generated strategy set and persist separate run history |
 | POST | `/api/v1/tests/execute` | Execute supplied test cases and persist execution history |
 | GET | `/api/v1/tests/history` | Retrieve the latest 200 persisted HTTP and workflow-step executions |
@@ -709,7 +711,8 @@ The project currently has a working security testing foundation.
 | React frontend foundation | Implemented |
 | Explicit configurable identity, role, resource and endpoint policy graph input | Implemented API foundation |
 | Expanded workflow and policy modelling | Partially implemented; explicit workflow states, transitions, policies and operator-defined state-oracle scenarios are supported |
-| Advanced graph exploration and prioritization | Planned extension |
+| Deterministic risk-based test prioritization | Implemented heuristic API/UI foundation; scores are triage hints, not probabilities |
+| Advanced graph path exploration and adaptive prioritization | Planned extension |
 | Multi-strategy generation and explicit execution (RULE_BASED, GRAPH_GUIDED, HYBRID) | Implemented API/UI foundation; generation and execution timings are returned, and each strategy is persisted as a separate run |
 | Research metric calculation and comparison from labelled results | Implemented API foundation; manually supplied ground truth and predictions are required |
 | Controlled research experiment orchestration | Partially implemented; on-demand strategy execution is available, while controlled state reset, randomized/repeated trials, and aggregate experiment reporting remain planned |
