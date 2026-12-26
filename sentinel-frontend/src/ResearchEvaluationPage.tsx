@@ -177,7 +177,7 @@ export default function ResearchEvaluationPage() {
             <h4 className="font-semibold text-white">Evaluation results</h4>
             <p className="mt-1 text-xs text-gray-500">Metrics returned by the API Sentinel backend</p>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
             {values.map(([label, value]) => (
               <div key={label} className="rounded-lg border border-white/10 bg-black/20 p-4">
                 <p className="text-xs text-gray-500">{label}</p>
