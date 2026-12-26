@@ -5,6 +5,7 @@ import SecurityGraphPage from './SecurityGraphPage'
 import TestRunsPage from './TestRunsPage'
 import FindingsPage from './FindingsPage'
 import ResearchEvaluationPage from './ResearchEvaluationPage'
+import ProjectsPage from './ProjectsPage'
 import api from './api/client'
 
 import {
@@ -16,6 +17,7 @@ import {
   Bug,
   Activity,
   Globe,
+  Database,
   CheckCircle2,
   AlertTriangle,
   Clock,
@@ -23,6 +25,7 @@ import {
 
 const navigation = [
   { name: 'Overview', icon: LayoutDashboard },
+  { name: 'Projects', icon: Database },
   { name: 'Specifications', icon: FileCode },
   { name: 'Security Graph', icon: Network },
   { name: 'Test Runs', icon: Play },
@@ -350,6 +353,8 @@ function App() {
                 </div>
               </section>
             </>
+          ) : activePage === 'Projects' ? (
+            <ProjectsPage />
           ) : activePage === 'Specifications' ? (
             <SpecificationsPage
               endpoints={endpoints}
