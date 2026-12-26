@@ -141,6 +141,11 @@ public class HttpTestExecutionService {
                     "HTTP test execution was interrupted", exception
             );
 
+        } catch (IllegalArgumentException exception) {
+            // Preserve request-validation failures so the REST exception
+            // handler can return a client error rather than a generic 500.
+            throw exception;
+
         } catch (Exception exception) {
             throw new IllegalStateException(
                     "Failed to execute test " + testCase.testId(),
