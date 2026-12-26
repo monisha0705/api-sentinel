@@ -295,7 +295,7 @@ Three generation strategies are implemented and exposed through POST /api/v1/tes
 
 **HYBRID** combines both outputs and deduplicates semantically equivalent cases.
 
-Generation counts and single-run generation durations are returned. The duration is a diagnostic measurement, not a statistically reliable benchmark result. The strategy execution endpoint can execute generated sets on demand; it does not reset target state or conduct controlled repeated trials.
+Generation counts and single-run generation durations are returned. The duration is a diagnostic measurement, not a statistically reliable benchmark result. The strategy execution endpoint can execute generated sets on demand, record each request and run, and automatically detect/persist BOLA and BFLA findings. It does not reset target state or conduct controlled repeated trials.
 
 ### 6.4 HTTP Execution Engine
 
