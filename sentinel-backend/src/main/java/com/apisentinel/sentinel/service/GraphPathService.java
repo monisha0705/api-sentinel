@@ -9,6 +9,7 @@ import java.util.*;
 
 @Service
 public class GraphPathService {
+    private static final int MAX_EXPANDED_STATES = 10_000;
     public record PathResult(List<String> nodeIds, List<String> nodeNames,
                              List<String> relationships, int hopCount) {}
     private record State(GraphNode current, List<GraphNode> nodes, List<String> edges) {}
@@ -33,7 +34,10 @@ public class GraphPathService {
         Deque<State> queue = new ArrayDeque<>();
         queue.add(new State(source, List.of(source), List.of()));
         List<PathResult> results = new ArrayList<>();
-        while (!queue.isEmpty() && results.size() < maxPaths) {
+        int expandedStates = 0;
+        while (!queue.isEmpty() && results.size() < maxPaths
+                && expandedStates < MAX_EXPANDED_STATES) {
+            expandedStates++;
             State state = queue.removeFirst();
             if (state.current().equals(target) && state.nodes().size() > 1) {
                 results.add(new PathResult(
