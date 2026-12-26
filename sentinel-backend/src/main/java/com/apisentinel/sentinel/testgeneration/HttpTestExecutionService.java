@@ -66,6 +66,15 @@ public class HttpTestExecutionService {
         String password = getPassword(identity);
         String targetUsername = getTargetUsername(identity);
 
+        boolean configuredIdentity = configuredIdentityProperty(identity, "password") != null
+                && !configuredIdentityProperty(identity, "password").isBlank();
+        boolean builtInIdentity = Set.of("alice", "bob", "admin")
+                .contains(identity.toLowerCase(Locale.ROOT));
+        if (!builtInIdentity && !configuredIdentity) {
+            throw new IllegalArgumentException(
+                    "Unsupported benchmark identity or missing identity credentials: " + identity);
+        }
+
         if (password == null || password.isBlank()) {
             throw new IllegalStateException(
                     "Credentials are not configured for " + identity
@@ -78,7 +87,7 @@ public class HttpTestExecutionService {
                     : testCase.method().toUpperCase(Locale.ROOT);
 
             if (!ALLOWED_METHODS.contains(method)) {
-                throw new IllegalArgumentException(
+                throw new IllegalStateException(
                         "Unsupported HTTP method for security testing: " + method
                 );
             }
@@ -90,7 +99,7 @@ public class HttpTestExecutionService {
                     || endpoint.contains("?")
                     || endpoint.contains("#")
                     || endpoint.contains("\\")) {
-                throw new IllegalArgumentException(
+                throw new IllegalStateException(
                         "Endpoint must be an absolute path starting with /"
                 );
             }
@@ -320,7 +329,10 @@ public class HttpTestExecutionService {
                 .anyMatch(host -> host.equalsIgnoreCase(configuredHost));
         if (!hostAllowed) {
             throw new IllegalStateException(
-                    "Configured target host is not allowlisted. Add it to sentinel.target.allowed-hosts only for an authorized target."
+                    "Target policy rejected the configured host",
+                    new IllegalArgumentException(
+                            "Configured target host is not allowlisted. Add it to sentinel.target.allowed-hosts only for an authorized target."
+                    )
             );
         }
         if ("http".equalsIgnoreCase(baseUri.getScheme())
