@@ -64,6 +64,17 @@ public class TestGenerationStrategyService {
                         graphGenerator.generateTests(graph));
                 default -> throw new IllegalArgumentException("Unsupported generation strategy: " + strategy);
             };
+            Set<String> generatedIds = new HashSet<>();
+            for (SecurityTestCase test : tests) {
+                if (test == null || test.testId() == null || test.testId().isBlank()) {
+                    throw new IllegalStateException(
+                            strategy + " generator produced a test without a valid ID");
+                }
+                if (!generatedIds.add(test.testId())) {
+                    throw new IllegalStateException(
+                            strategy + " generator produced duplicate test ID: " + test.testId());
+                }
+            }
             long elapsed = (System.nanoTime() - start) / 1_000_000;
             results.add(new StrategyGenerationResult(
                     strategy, tests.size(), elapsed, List.copyOf(tests)));
