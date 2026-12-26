@@ -63,6 +63,7 @@ interface ExecutionHistoryItem {
   endpoint: string
   expectedStatus: number
   actualStatus: number
+  expectedState?: string | null
   passed: boolean
   executedAt: string
 }
@@ -814,14 +815,16 @@ try {
               <thead className="text-xs text-gray-500"><tr>
                 <th className="pb-3">Test</th><th className="pb-3">Identity</th>
                 <th className="pb-3">Endpoint</th><th className="pb-3">HTTP</th>
-                <th className="pb-3">Result</th><th className="pb-3">Executed</th>
+                <th className="pb-3">Expected state</th><th className="pb-3">Result</th>
+                <th className="pb-3">Executed</th>
               </tr></thead>
               <tbody>{history.map(item => (
                 <tr key={item.id} className="border-t border-white/10">
                   <td className="py-3 text-gray-200">{item.testId}</td>
                   <td className="py-3 text-gray-400">{item.identity}</td>
                   <td className="py-3 font-mono text-xs text-gray-400">{item.endpoint}</td>
-                  <td className="py-3 text-gray-400">{item.expectedStatus} / {item.actualStatus}</td>
+                  <td className="py-3 text-gray-400">{item.expectedStatus} / {item.actualStatus === 0 ? 'No response' : item.actualStatus}</td>
+                  <td className="py-3 text-gray-400">{item.expectedState ?? '—'}</td>
                   <td className={item.passed ? 'py-3 text-emerald-400' : 'py-3 text-red-400'}>{item.passed ? 'Passed' : 'Failed'}</td>
                   <td className="py-3 text-xs text-gray-500">{new Date(item.executedAt).toLocaleString()}</td>
                 </tr>
