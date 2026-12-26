@@ -10,6 +10,8 @@ import com.apisentinel.sentinel.testgeneration.HttpTestExecutionService;
 import com.apisentinel.sentinel.testgeneration.SecurityTestCase;
 import com.apisentinel.sentinel.testgeneration.StatefulPaymentTestExecutionService;
 import com.apisentinel.sentinel.testgeneration.TestExecutionResult;
+import com.apisentinel.sentinel.testgeneration.TestExecutionEntity;
+import com.apisentinel.sentinel.testgeneration.TestExecutionHistoryService;
 
 import org.springframework.web.bind.annotation.*;
 
@@ -23,16 +25,19 @@ public class TestGenerationController {
     private final GraphGuidedTestGenerator testGenerator;
     private final HttpTestExecutionService executionService;
     private final StatefulPaymentTestExecutionService statefulExecutionService;
+    private final TestExecutionHistoryService historyService;
 
     public TestGenerationController(
             SecurityGraphService graphService,
             GraphGuidedTestGenerator testGenerator,
             HttpTestExecutionService executionService,
-            StatefulPaymentTestExecutionService statefulExecutionService) {
+            StatefulPaymentTestExecutionService statefulExecutionService,
+            TestExecutionHistoryService historyService) {
         this.graphService = graphService;
         this.testGenerator = testGenerator;
         this.executionService = executionService;
         this.statefulExecutionService = statefulExecutionService;
+        this.historyService = historyService;
     }
 
     @PostMapping("/generate")
@@ -60,9 +65,16 @@ public class TestGenerationController {
     public List<TestExecutionResult> executeTests(
             @RequestBody List<SecurityTestCase> testCases) {
 
-        return testCases.stream()
+        List<TestExecutionResult> results = testCases.stream()
                 .map(executionService::execute)
                 .toList();
+        historyService.saveRun(testCases, results);
+        return results;
+    }
+
+    @GetMapping("/history")
+    public List<TestExecutionEntity> getExecutionHistory() {
+        return historyService.getRecentExecutions();
     }
 
     @PostMapping("/execute/stateful")
