@@ -26,6 +26,15 @@ interface StrategyGenerationResult {
   testCases: SecurityTestCase[]
 }
 
+interface StrategyExecutionResult {
+  strategy: string
+  generatedTestCount: number
+  generationTimeMillis: number
+  executedTestCount: number
+  passedTestCount: number
+  executionResults: TestExecutionResult[]
+}
+
 interface TestExecutionResult {
   testId: string
   identity: string
@@ -136,6 +145,8 @@ function TestRunsPage({ endpoints }: TestRunsPageProps) {
   const [genericWorkflowResult, setGenericWorkflowResult] = useState<GenericWorkflowResult | null>(null)
   const [genericWorkflowFindings, setGenericWorkflowFindings] = useState<SecurityFinding[]>([])
   const [strategyResults, setStrategyResults] = useState<StrategyGenerationResult[]>([])
+  const [strategyExecutionResults, setStrategyExecutionResults] = useState<StrategyExecutionResult[]>([])
+  const [strategyExecuting, setStrategyExecuting] = useState(false)
   const [customDefinition, setCustomDefinition] = useState(JSON.stringify({
     identities: [{ id: 'user-a', name: 'User A', description: 'Customer identity' }, { id: 'user-b', name: 'User B', description: 'Customer identity' }, { id: 'admin', name: 'Administrator', description: 'Privileged identity' }],
     roles: [{ id: 'customer', name: 'CUSTOMER', description: 'Customer role' }, { id: 'administrator', name: 'ADMIN', description: 'Administrator role' }],
@@ -207,6 +218,31 @@ try {
         : getRequestErrorMessage(err, 'Unable to compare test generation strategies.'))
     } finally {
       setLoading(false)
+    }
+  }
+
+  const executeStrategySets = async () => {
+    try {
+      setStrategyExecuting(true)
+      setError('')
+      setStrategyExecutionResults([])
+      const definition = JSON.parse(customDefinition)
+      const response = await api.post<StrategyExecutionResult[]>('/tests/execute/strategies', {
+        definition,
+        strategies: ['RULE_BASED', 'GRAPH_GUIDED', 'HYBRID'],
+      })
+      setStrategyExecutionResults(response.data)
+      const historyResponse = await api.get<ExecutionHistoryItem[]>('/tests/history')
+      setHistory(historyResponse.data)
+      const totalExecuted = response.data.reduce((sum, item) => sum + item.executedTestCount, 0)
+      const totalPassed = response.data.reduce((sum, item) => sum + item.passedTestCount, 0)
+      setSuccessMessage(`Strategy execution finished: ${totalPassed}/${totalExecuted} requests matched their expected status. Each strategy was saved as a separate history run.`)
+    } catch (err) {
+      setError(err instanceof SyntaxError
+        ? 'The security model must be valid JSON.'
+        : getRequestErrorMessage(err, 'Unable to execute strategy test sets.'))
+    } finally {
+      setStrategyExecuting(false)
     }
   }
 
@@ -353,11 +389,22 @@ try {
           </button>
         </div>
       </div>
- <section className="rounded-xl border border-white/10 bg-[#111116] p-6">\n        <h2 className="font-semibold text-white">Generate from a configurable security model</h2>\n        <p className="mt-2 text-sm text-gray-400">Define identities, roles, resources, ownership and endpoint policies. Configure matching target credentials before execution.</p>\n        <textarea value={customDefinition} onChange={(event) => setCustomDefinition(event.target.value)} rows={16} spellCheck={false} aria-label="Configurable test generation JSON" className="mt-4 w-full rounded-lg border border-white/10 bg-black/30 p-3 font-mono text-xs text-gray-200 outline-none focus:border-violet-500" />\n        <button onClick={generateConfigurableTests} disabled={loading} className="mt-3 rounded-lg border border-violet-500/40 px-4 py-2 text-sm text-violet-300 hover:bg-violet-500/10 disabled:opacity-50">Generate From Custom Model</button>
+ <section className="rounded-xl border border-white/10 bg-[#111116] p-6">
+        <h2 className="font-semibold text-white">Generate from a configurable security model</h2>
+        <p className="mt-2 text-sm text-gray-400">Define identities, roles, resources, ownership and endpoint policies. Configure matching target credentials before execution.</p>
+        <textarea value={customDefinition} onChange={(event) => setCustomDefinition(event.target.value)} rows={16} spellCheck={false} aria-label="Configurable test generation JSON" className="mt-4 w-full rounded-lg border border-white/10 bg-black/30 p-3 font-mono text-xs text-gray-200 outline-none focus:border-violet-500" />
+        <button onClick={generateConfigurableTests} disabled={loading} className="mt-3 rounded-lg border border-violet-500/40 px-4 py-2 text-sm text-violet-300 hover:bg-violet-500/10 disabled:opacity-50">Generate From Custom Model</button>
         <button onClick={generateStrategySets} disabled={loading}
           className="ml-3 mt-3 rounded-lg border border-blue-500/40 px-4 py-2 text-sm text-blue-300 hover:bg-blue-500/10 disabled:opacity-50">
           Compare Generation Strategies
         </button>
+        <button onClick={executeStrategySets} disabled={strategyExecuting || loading}
+          className="ml-3 mt-3 rounded-lg border border-amber-500/40 px-4 py-2 text-sm text-amber-300 hover:bg-amber-500/10 disabled:opacity-50">
+          {strategyExecuting ? 'Executing strategies...' : 'Execute All Strategies'}
+        </button>
+        <p className="mt-2 text-xs text-amber-300/80">
+          Execution sends the generated HTTP requests to your configured, allowlisted target. Review the model and possible state-changing operations before running.
+        </p>
         {strategyResults.length > 0 && (
           <div className="mt-5 grid gap-3 md:grid-cols-3">
             {strategyResults.map(result => (
@@ -369,7 +416,28 @@ try {
               </div>
             ))}
           </div>
-        )}\n      </section>\n\n {error && (
+        )}
+        {strategyExecutionResults.length > 0 && (
+          <div className="mt-5 space-y-3">
+            <h3 className="text-sm font-semibold text-white">Strategy execution results</h3>
+            {strategyExecutionResults.map(result => (
+              <div key={result.strategy} className="rounded-lg border border-white/10 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-semibold text-white">{result.strategy.replace('_', ' ')}</span>
+                  <span className={result.passedTestCount === result.executedTestCount ? 'text-sm text-emerald-400' : 'text-sm text-amber-300'}>
+                    {result.passedTestCount}/{result.executedTestCount} expected responses
+                  </span>
+                </div>
+                <p className="mt-2 text-xs text-gray-500">
+                  Generated {result.generatedTestCount} · Executed {result.executedTestCount} · Generation {result.generationTimeMillis} ms
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+ {error && (
         <div role="alert" className="flex items-start gap-2 rounded-lg bg-red-950 p-3 text-red-300">
           <AlertCircle className="mt-0.5 shrink-0" size={18} />
           <span>{error}</span>
