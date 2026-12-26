@@ -112,7 +112,7 @@ public class GenerationExperimentService {
                     .append(csv(trial.strategy())).append(',')
                     .append(trial.generatedTestCount()).append(',')
                     .append(String.format(Locale.ROOT, "%.6f", trial.generationTimeMillis()))
-                    .append('\\n');
+                    .append('\n');
         }
         return csv.toString();
     }
