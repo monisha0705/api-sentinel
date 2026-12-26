@@ -146,6 +146,10 @@ public class HttpTestExecutionService {
             // handler can return a client error rather than a generic 500.
             throw exception;
 
+        } catch (IllegalStateException exception) {
+            // Preserve explicit target-policy and benchmark-fixture failures.
+            throw exception;
+
         } catch (Exception exception) {
             throw new IllegalStateException(
                     "Failed to execute test " + testCase.testId(),
