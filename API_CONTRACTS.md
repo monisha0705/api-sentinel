@@ -570,7 +570,7 @@ The repetition count defaults to 5 and is limited to 1–30. Strategy execution 
 
 **GET** `/api/v1/research/experiments` lists saved experiments, newest first.
 
-**GET** `/api/v1/research/experiments/{id}` retrieves one saved experiment.
+**GET** `/api/v1/research/experiments/{id}` retrieves one saved experiment.\n\n**GET** `/api/v1/research/experiments/{id}/export` downloads a CSV containing one row per trial, including strategy, repetition, randomized execution order, generated test count, and generation time in milliseconds.
 
 These measurements describe test-generation runtime only. They do not reset a target, execute generated HTTP requests, measure detector precision/recall, or substitute for controlled vulnerability-detection trials. JVM warm-up, host load, and runtime noise must be considered when interpreting timing results.
 
