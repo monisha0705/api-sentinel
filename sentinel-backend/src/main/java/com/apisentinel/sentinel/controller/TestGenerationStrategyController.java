@@ -46,9 +46,11 @@ public class TestGenerationStrategyController {
         List<StrategyGenerationResult> generated = strategyService.generate(request);
         return generated.stream().map(strategy -> {
             List<SecurityTestCase> testCases = strategy.testCases();
+            long executionStarted = System.nanoTime();
             List<TestExecutionResult> results = testCases.stream()
                     .map(executionService::execute)
                     .toList();
+            long executionTimeMillis = (System.nanoTime() - executionStarted) / 1_000_000L;
             if (!results.isEmpty()) {
                 historyService.saveRun(testCases, results);
             }
@@ -57,6 +59,7 @@ public class TestGenerationStrategyController {
                     strategy.strategy(),
                     strategy.generatedTestCount(),
                     strategy.generationTimeMillis(),
+                    executionTimeMillis,
                     results.size(),
                     passed,
                     results);
@@ -67,6 +70,7 @@ public class TestGenerationStrategyController {
             String strategy,
             int generatedTestCount,
             long generationTimeMillis,
+            long executionTimeMillis,
             int executedTestCount,
             long passedTestCount,
             List<TestExecutionResult> executionResults) {}
