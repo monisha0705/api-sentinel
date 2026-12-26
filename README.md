@@ -600,9 +600,12 @@ API Sentinel and Sentinel Bank maintain separate PostgreSQL databases.
 
 Database: `api_sentinel_db`
 
-The current implementation includes the `security_findings` table and indexes for finding-related fields.
+The current implementation includes:
 
-It stores detected security findings.
+- `security_findings` for persisted vulnerability findings.
+- `test_execution_history` for HTTP execution evidence, grouped by run ID.
+
+Flyway migrations create both tables and their supporting indexes.
 
 ### Sentinel Bank database
 
