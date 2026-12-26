@@ -252,8 +252,6 @@ try {
       setStrategyExecutionResults(response.data)
       const historyResponse = await api.get<ExecutionHistoryItem[]>('/tests/history')
       setHistory(historyResponse.data)
-      const findingsResponse = await api.get<SecurityFinding[]>('/findings')
-      setFindings(findingsResponse.data)
       const totalFindings = response.data.reduce((sum, item) => sum + item.findings.length, 0)
       const totalExecuted = response.data.reduce((sum, item) => sum + item.executedTestCount, 0)
       const totalPassed = response.data.reduce((sum, item) => sum + item.passedTestCount, 0)
