@@ -349,21 +349,21 @@ The request defines an identity, a state-read endpoint, a JSON Pointer to the st
 
 ```json
 {
-  "scenarioId": "WF-INVOICE-001",
-  "scenarioName": "Unauthorized invoice approval",
-  "identity": "user-a",
-  "stateEndpoint": "/api/invoices/101",
+  "scenarioId": "WF-PAYMENT-CREATE-001",
+  "scenarioName": "Customer creates a payment while account state remains active",
+  "identity": "alice",
+  "stateEndpoint": "/api/accounts/203",
   "stateJsonPointer": "/status",
-  "expectedInitialState": "PENDING",
-  "expectedFinalState": "PENDING",
+  "expectedInitialState": "ACTIVE",
+  "expectedFinalState": "ACTIVE",
   "steps": [
     {
-      "testId": "WF-INVOICE-001-APPROVE",
+      "testId": "WF-PAYMENT-CREATE-001-CREATE",
       "method": "POST",
-      "endpoint": "/api/invoices/101/approve",
-      "requestBody": null,
-      "expectedStatus": 403,
-      "description": "Customer attempts administrator-only approval"
+      "endpoint": "/api/payments",
+      "requestBody": "{\"amount\":250.00,\"currency\":\"INR\",\"beneficiaryReference\":\"API-SENTINEL-WORKFLOW\",\"sourceAccountId\":203}",
+      "expectedStatus": 201,
+      "description": "Alice creates a payment from her own active account"
     }
   ]
 }
