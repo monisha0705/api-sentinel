@@ -412,6 +412,29 @@ Default target base URL: `http://127.0.0.1:8081`.
 
 Both Spring Boot services bind to `127.0.0.1` by default for local development. The scanner limits OpenAPI uploads to 5 MB and applies HTTP connection/request timeouts. Do not expose either service publicly without adding suitable authentication, authorization, and deployment controls.
 
+### Configurable graph identities
+
+For identities supplied through `/api/v1/graph/build/configurable` and
+`/api/v1/tests/generate/configurable`, HTTP execution can use per-identity
+credentials configured in Spring properties. The identity ID must contain only
+letters, digits, underscore, dot, or hyphen.
+
+Example properties (supply values through environment variables; do not commit
+real credentials):
+
+```properties
+sentinel.credentials.identities.user-a.username=${API_SENTINEL_USER_A_USERNAME:}
+sentinel.credentials.identities.user-a.password=${API_SENTINEL_USER_A_PASSWORD:}
+sentinel.credentials.identities.user-b.username=${API_SENTINEL_USER_B_USERNAME:}
+sentinel.credentials.identities.user-b.password=${API_SENTINEL_USER_B_PASSWORD:}
+```
+
+The username defaults to the identity ID when omitted. A password is mandatory
+at execution time. Benchmark identities Alice, Bob, and Admin retain their
+existing dedicated environment variables. These credentials only configure
+authentication for the target; the security graph itself must never contain
+passwords or tokens.
+
 ### Sentinel Bank
 
 | Variable | Purpose |
