@@ -706,8 +706,8 @@ The project currently has a working security testing foundation.
 | OpenAPI upload and parsing | Implemented |
 | Security graph construction | Implemented |
 | BOLA/BFLA test generation | Implemented |
-| HTTP request execution | Implemented |
-| Stateful payment test execution | Implemented |
+| HTTP request execution | Implemented; per-request failures are retained in batch results, and batch/workflow request counts are bounded |
+| Stateful payment and operator-defined workflow execution | Implemented; workflow action and state-oracle requests are persisted together |
 | Response and state validation | Implemented |
 | Finding detection | Implemented |
 | Finding persistence and retrieval | Implemented |
@@ -717,7 +717,7 @@ The project currently has a working security testing foundation.
 | Expanded workflow and policy modelling | Partially implemented; explicit workflow states, transitions, policies and operator-defined state-oracle scenarios are supported |
 | Deterministic risk-based test prioritization | Implemented heuristic API/UI foundation; scores are triage hints, not probabilities |
 | Advanced graph path exploration and adaptive prioritization | Planned extension |
-| Multi-strategy generation and explicit execution (RULE_BASED, GRAPH_GUIDED, HYBRID) | Implemented API/UI foundation; generation and execution timings are returned, and each strategy is persisted as a separate run |
+| Multi-strategy generation and explicit execution (RULE_BASED, GRAPH_GUIDED, HYBRID) | Implemented API/UI foundation; timings and execution history are returned, and BOLA/BFLA findings are automatically detected and persisted |
 | Research metric calculation and comparison from labelled results | Implemented API foundation; manually supplied ground truth and predictions are required |
 | Controlled research experiment orchestration | Partially implemented; on-demand strategy execution is available, while controlled state reset, randomized/repeated trials, and aggregate experiment reporting remain planned |
 | Automated research reporting | Planned extension |
