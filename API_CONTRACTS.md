@@ -161,6 +161,15 @@ Example request:
       "tags": ["documents"],
       "parameterCount": 1,
       "requestBodyRequired": false
+    },
+    {
+      "path": "/api/documents/{documentId}/approve",
+      "method": "POST",
+      "operationId": "approveDocument",
+      "summary": "Approve document",
+      "tags": ["documents"],
+      "parameterCount": 1,
+      "requestBodyRequired": false
     }
   ],
   "workflowStates": [
