@@ -53,6 +53,11 @@ public class HttpTestExecutionService {
     }
 
     public TestExecutionResult execute(SecurityTestCase testCase) {
+        if (testCase == null || testCase.testId() == null || testCase.testId().isBlank()
+                || testCase.identity() == null || testCase.identity().isBlank()) {
+            throw new IllegalArgumentException(
+                    "Every executable test case requires a test ID and identity");
+        }
 
         String identity = testCase.identity();
         String password = getPassword(identity);
