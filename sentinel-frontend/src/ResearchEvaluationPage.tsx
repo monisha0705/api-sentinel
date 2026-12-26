@@ -10,6 +10,7 @@ interface ResearchMetrics {
   recall: number
   f1Score: number
   accuracy: number
+  falsePositiveRate: number
 }
 
 const initialGroundTruth = '[true, false, true, false]'
@@ -73,6 +74,7 @@ export default function ResearchEvaluationPage() {
       || typeof strategies !== 'object' || strategies === null
       || Array.isArray(strategies) || Object.keys(strategies).length === 0
       || Object.values(strategies).some(value => !Array.isArray(value)
+        || value.length !== actual.length || value.length === 0
         || value.some(label => typeof label !== 'boolean'))) {
       setError('Ground truth and each strategy must be non-empty boolean arrays.')
       return
@@ -96,6 +98,7 @@ export default function ResearchEvaluationPage() {
     ['Recall', metrics.recall],
     ['F1 score', metrics.f1Score],
     ['Accuracy', metrics.accuracy],
+    ['False positive rate', metrics.falsePositiveRate],
   ] as const : []
 
   return (
@@ -150,7 +153,7 @@ export default function ResearchEvaluationPage() {
             <table className="w-full text-left text-sm">
               <thead className="text-xs text-gray-500"><tr>
                 <th className="pb-3">Strategy</th><th className="pb-3">Precision</th>
-                <th className="pb-3">Recall</th><th className="pb-3">F1</th><th className="pb-3">Accuracy</th>
+                <th className="pb-3">Recall</th><th className="pb-3">F1</th><th className="pb-3">Accuracy</th><th className="pb-3">FPR</th>
               </tr></thead>
               <tbody>{Object.entries(strategyResults).map(([name, result]) => (
                 <tr key={name} className="border-t border-white/10">
@@ -159,6 +162,7 @@ export default function ResearchEvaluationPage() {
                   <td className="py-3 text-gray-300">{(result.recall * 100).toFixed(2)}%</td>
                   <td className="py-3 text-gray-300">{(result.f1Score * 100).toFixed(2)}%</td>
                   <td className="py-3 text-gray-300">{(result.accuracy * 100).toFixed(2)}%</td>
+                  <td className="py-3 text-gray-300">{(result.falsePositiveRate * 100).toFixed(2)}%</td>
                 </tr>
               ))}</tbody>
             </table>
