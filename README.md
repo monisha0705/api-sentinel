@@ -582,7 +582,7 @@ The following scanner endpoints are implemented in the current backend.
 | POST | `/api/v1/tests/generate` | Generate benchmark security test cases |
 | POST | `/api/v1/tests/generate/configurable` | Generate BOLA/BFLA cases from an explicit security graph model |
 | POST | `/api/v1/tests/generate/strategies` | Generate comparable RULE_BASED, GRAPH_GUIDED, and HYBRID test sets |
-| POST | `/api/v1/tests/prioritize` | Rank generated test cases using transparent deterministic triage heuristics |
+| POST | `/api/v1/tests/prioritize` | Rank generated test cases using transparent deterministic triage heuristics |\n| POST | `/api/v1/tests/prioritize/graph` | Add bounded graph-evidence weighting to BOLA/BFLA test prioritization |
 | POST | `/api/v1/tests/execute/strategies` | Execute each strategy set, persist separate run history, and detect/persist BOLA/BFLA findings |
 | POST | `/api/v1/tests/execute` | Execute supplied test cases and persist execution history |
 | GET | `/api/v1/tests/history` | Retrieve the latest 200 persisted HTTP and workflow-step executions |
@@ -717,7 +717,7 @@ The project currently has a working security testing foundation.
 | Explicit configurable identity, role, resource and endpoint policy graph input | Implemented API foundation |
 | Expanded workflow and policy modelling | Partially implemented; explicit workflow states, transitions, policies and operator-defined state-oracle scenarios are supported |
 | Deterministic risk-based test prioritization | Implemented heuristic API/UI foundation; scores are triage hints, not probabilities |
-| Persistent project, target configuration and graph snapshots | Implemented backend CRUD API; credentials remain outside project storage |\n| Bounded multi-hop graph path exploration | Implemented API with depth and result caps |\n| Adaptive graph prioritization | Planned extension |
+| Persistent project, target configuration and graph snapshots | Implemented backend CRUD API; credentials remain outside project storage |\n| Bounded multi-hop graph path exploration | Implemented API with depth and result caps |\n| Graph-evidence-aware adaptive prioritization | Implemented bounded deterministic heuristic; not a learned probability model |
 | Multi-strategy generation and explicit execution (RULE_BASED, GRAPH_GUIDED, HYBRID) | Implemented API/UI foundation; timings and execution history are returned, and BOLA/BFLA findings are automatically detected and persisted |
 | Research metric calculation and comparison from labelled results | Implemented API foundation; manually supplied ground truth and predictions are required |
 | Controlled research experiment orchestration | Partially implemented; on-demand strategy execution is available, while controlled state reset, randomized/repeated trials, and aggregate experiment reporting remain planned |
