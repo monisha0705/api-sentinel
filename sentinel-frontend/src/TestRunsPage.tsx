@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   Play, Loader2, CheckCircle2, XCircle, AlertCircle,
   ShieldCheck, Workflow, AlertTriangle,
@@ -29,6 +29,19 @@ interface TestExecutionResult {
   responseBody: string
   executedAt: string
 }
+interface ExecutionHistoryItem {
+  id: number
+  runId: string
+  testId: string
+  testType: string
+  identity: string
+  endpoint: string
+  expectedStatus: number
+  actualStatus: number
+  passed: boolean
+  executedAt: string
+}
+
 interface StatefulResult {
   scenarioId: string
   scenarioName: string
@@ -93,6 +106,7 @@ function TestRunsPage({ endpoints }: TestRunsPageProps) {
   const [statefulExecuting, setStatefulExecuting] = useState(false)
   const [error, setError] = useState('')
   const [successMessage, setSuccessMessage] = useState('')
+  const [history, setHistory] = useState<ExecutionHistoryItem[]>([])
   const [customDefinition, setCustomDefinition] = useState(JSON.stringify({
     identities: [{ id: 'user-a', name: 'User A', description: 'Customer identity' }, { id: 'user-b', name: 'User B', description: 'Customer identity' }, { id: 'admin', name: 'Administrator', description: 'Privileged identity' }],
     roles: [{ id: 'customer', name: 'CUSTOMER', description: 'Customer role' }, { id: 'administrator', name: 'ADMIN', description: 'Administrator role' }],
@@ -103,6 +117,12 @@ function TestRunsPage({ endpoints }: TestRunsPageProps) {
     endpointRoleRequirements: [{ endpointId: 'POST:/api/invoices/{id}/approve', roleId: 'administrator' }],
     endpoints: [{ path: '/api/invoices/{id}', method: 'GET', operationId: 'getInvoice', summary: 'Get invoice', tags: ['invoices'], parameterCount: 1, requestBodyRequired: false }, { path: '/api/invoices/{id}/approve', method: 'POST', operationId: 'approveInvoice', summary: 'Approve invoice', tags: ['invoices'], parameterCount: 1, requestBodyRequired: false }],
   }, null, 2))
+
+  useEffect(() => {
+    api.get<ExecutionHistoryItem[]>('/tests/history')
+      .then(response => setHistory(response.data))
+      .catch(() => setError('Unable to load recent execution history.'))
+  }, [])
 
   const approvalStep = statefulResult?.steps.find(
     (step) => step.testId === 'BL-001-APPROVE'
@@ -175,6 +195,8 @@ try {
 
  const response = await api.post<TestExecutionResult[]>('/tests/execute', testCases)
       setResults(response.data)
+      const historyResponse = await api.get<ExecutionHistoryItem[]>('/tests/history')
+      setHistory(historyResponse.data)
 
       const findingsResponse = await api.post<SecurityFinding[]>('/findings/detect', {
         testCases,
