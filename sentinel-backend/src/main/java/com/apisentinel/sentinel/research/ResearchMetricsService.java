@@ -58,16 +58,15 @@ public class ResearchMetricsService {
         if (predictionsByStrategy == null || predictionsByStrategy.isEmpty()) {
             throw new IllegalArgumentException("At least one strategy prediction set is required");
         }
+        if (predictionsByStrategy.keySet().stream()
+                .anyMatch(name -> name == null || name.isBlank())) {
+            throw new IllegalArgumentException("Strategy names must not be blank");
+        }
         Map<String, ResearchMetrics> results = new LinkedHashMap<>();
         predictionsByStrategy.entrySet().stream()
                 .sorted(Map.Entry.comparingByKey())
-                .forEach(entry -> {
-                    if (entry.getKey() == null || entry.getKey().isBlank()) {
-                        throw new IllegalArgumentException("Strategy names must not be blank");
-                    }
-                    results.put(entry.getKey(),
-                            evaluate(groundTruth, entry.getValue()));
-                });
+                .forEach(entry -> results.put(
+                        entry.getKey(), evaluate(groundTruth, entry.getValue())));
         return results;
     }
 
