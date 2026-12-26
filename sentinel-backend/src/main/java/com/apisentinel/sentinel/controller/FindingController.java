@@ -31,6 +31,9 @@ public class FindingController {
     @PostMapping("/detect")
     public List<SecurityFinding> detectFindings(
             @RequestBody FindingDetectionRequest request) {
+        if (request == null) {
+            throw new IllegalArgumentException("Finding detection request is required");
+        }
 
         List<SecurityFinding> findings =
                 detectionService.detectFindings(
