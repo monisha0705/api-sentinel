@@ -163,9 +163,7 @@ public class HttpTestExecutionService {
             case "alice" -> alicePassword;
             case "bob" -> bobPassword;
             case "admin" -> adminPassword;
-            default -> throw new IllegalArgumentException(
-                    "Unsupported benchmark identity: " + identity
-            );
+            default -> "";
         };
     }
 
