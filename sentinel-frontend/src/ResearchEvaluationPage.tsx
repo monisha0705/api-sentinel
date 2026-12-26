@@ -15,6 +15,7 @@ interface ResearchMetrics {
 
 const initialGroundTruth = '[true, false, true, false]'
 const initialPredictions = '[true, true, true, false]'
+const initialExperimentGraph = JSON.stringify({ identities: [], roles: [], resources: [], identityRoles: [], ownerships: [], endpointAccesses: [], endpointRoleRequirements: [], endpoints: [], workflowStates: [], workflowTransitions: [], endpointWorkflowPolicies: [] }, null, 2)
 
 export default function ResearchEvaluationPage() {
   const [groundTruth, setGroundTruth] = useState(initialGroundTruth)
@@ -24,6 +25,12 @@ export default function ResearchEvaluationPage() {
   const [loading, setLoading] = useState(false)
   const [strategyPredictions, setStrategyPredictions] = useState('{\n  "RULE_BASED": [true, true, true, false],\n  "GRAPH_GUIDED": [true, false, true, false]\n}')
   const [strategyResults, setStrategyResults] = useState<Record<string, ResearchMetrics> | null>(null)
+  const [experimentGraph, setExperimentGraph] = useState(initialExperimentGraph)
+  const [experimentName, setExperimentName] = useState('Strategy generation comparison')
+  const [repetitions, setRepetitions] = useState('5')
+  const [seed, setSeed] = useState('20261226')
+  const [experiment, setExperiment] = useState<any>(null)
+  const [savedExperiments, setSavedExperiments] = useState<any[]>([])
 
   async function evaluate() {
     setError('')
@@ -92,6 +99,42 @@ export default function ResearchEvaluationPage() {
     } finally {
       setLoading(false)
     }
+  }
+
+  async function loadExperiments() {
+    try {
+      const response = await api.get<any[]>('/research/experiments')
+      setSavedExperiments(response.data)
+    } catch {
+      setError('Could not load saved generation experiments.')
+    }
+  }
+
+  async function runGenerationExperiment() {
+    setError('')
+    setExperiment(null)
+    let definition: unknown
+    try { definition = JSON.parse(experimentGraph) } catch {
+      setError('Security graph definition must be valid JSON.')
+      return
+    }
+    const repeatCount = Number(repetitions)
+    if (!Number.isInteger(repeatCount) || repeatCount < 1 || repeatCount > 30) {
+      setError('Repetitions must be an integer from 1 to 30.')
+      return
+    }
+    setLoading(true)
+    try {
+      const response = await api.post('/research/experiments/generation', {
+        name: experimentName, definition,
+        strategies: ['RULE_BASED', 'GRAPH_GUIDED', 'HYBRID'],
+        repetitions: repeatCount, randomSeed: Number(seed),
+      })
+      setExperiment(response.data)
+      await loadExperiments()
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : 'Generation experiment failed.')
+    } finally { setLoading(false) }
   }
 
   const values = metrics ? [
@@ -169,6 +212,28 @@ export default function ResearchEvaluationPage() {
             </table>
           </div>
         )}
+      </div>
+
+      <div className="rounded-xl border border-white/10 bg-[#111116] p-6">
+        <h4 className="font-semibold text-white">Repeated strategy-generation experiment</h4>
+        <p className="mt-1 text-xs text-gray-500">Runs RULE_BASED, GRAPH_GUIDED and HYBRID repeatedly, randomizes strategy order using a recorded seed, and persists per-trial generation time and test counts. This measures generation only; it does not send HTTP requests or claim vulnerability-detection accuracy.</p>
+        <div className="mt-4 grid gap-3 sm:grid-cols-3">
+          <label className="text-xs text-gray-400">Experiment name<input value={experimentName} onChange={event => setExperimentName(event.target.value)} className="mt-2 w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white" /></label>
+          <label className="text-xs text-gray-400">Repetitions (1–30)<input type="number" min="1" max="30" value={repetitions} onChange={event => setRepetitions(event.target.value)} className="mt-2 w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white" /></label>
+          <label className="text-xs text-gray-400">Random seed<input type="number" value={seed} onChange={event => setSeed(event.target.value)} className="mt-2 w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white" /></label>
+        </div>
+        <label className="mt-4 block text-xs text-gray-400">Security graph definition (JSON)<textarea value={experimentGraph} onChange={event => setExperimentGraph(event.target.value)} rows={10} spellCheck={false} className="mt-2 w-full rounded-lg border border-white/10 bg-black/30 p-3 font-mono text-xs text-gray-200" /></label>
+        <div className="mt-3 flex flex-wrap gap-3">
+          <button onClick={runGenerationExperiment} disabled={loading} className="rounded-lg bg-violet-600 px-5 py-2.5 text-sm font-medium text-white disabled:opacity-50">{loading ? 'Running…' : 'Run repeated generation experiment'}</button>
+          <button onClick={() => void loadExperiments()} disabled={loading} className="rounded-lg border border-white/10 px-4 py-2.5 text-sm text-gray-300">Load saved experiments</button>
+        </div>
+        {experiment && <div className="mt-5 overflow-x-auto">
+          <p className="mb-3 text-xs text-gray-500">Experiment {experiment.experimentId} · seed {experiment.randomSeed} · {experiment.repetitions} repetitions</p>
+          <table className="w-full text-left text-sm"><thead className="text-xs text-gray-500"><tr><th>Strategy</th><th>Mean tests</th><th>Mean ms</th><th>Std dev ms</th><th>Min–max ms</th></tr></thead>
+            <tbody>{Object.entries(experiment.strategies).map(([strategy, stats]: [string, any]) => <tr key={strategy} className="border-t border-white/10"><td className="py-2 text-white">{strategy}</td><td className="py-2 text-gray-300">{stats.meanGeneratedTests.toFixed(2)}</td><td className="py-2 text-gray-300">{stats.meanGenerationTimeMillis.toFixed(2)}</td><td className="py-2 text-gray-300">{stats.standardDeviationGenerationTimeMillis.toFixed(2)}</td><td className="py-2 text-gray-300">{stats.minimumGenerationTimeMillis}–{stats.maximumGenerationTimeMillis}</td></tr>)}</tbody>
+          </table>
+        </div>}
+        {savedExperiments.length > 0 && <div className="mt-5 space-y-2"><h5 className="text-sm font-medium text-white">Saved generation experiments</h5>{savedExperiments.map(item => <div key={item.experimentId} className="rounded-lg border border-white/10 p-3 text-xs text-gray-400"><span className="font-medium text-white">{item.name}</span> · {item.repetitions} repetitions · seed {item.randomSeed} · {new Date(item.createdAt).toLocaleString()}</div>)}</div>}
       </div>
 
       {metrics && (
