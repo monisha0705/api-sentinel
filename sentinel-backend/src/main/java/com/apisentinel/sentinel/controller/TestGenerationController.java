@@ -22,6 +22,8 @@ import java.time.Instant;
 @RequestMapping("/api/v1/tests")
 public class TestGenerationController {
 
+    private static final int MAX_EXECUTION_TEST_CASES = 100;
+
     private final SecurityGraphService graphService;
     private final GraphGuidedTestGenerator testGenerator;
     private final HttpTestExecutionService executionService;
@@ -71,6 +73,10 @@ public class TestGenerationController {
                 || testCase.identity() == null || testCase.identity().isBlank())) {
             throw new IllegalArgumentException(
                     "At least one test case is required, and every case must have a test ID and identity");
+        }
+        if (testCases.size() > MAX_EXECUTION_TEST_CASES) {
+            throw new IllegalArgumentException(
+                    "A test execution batch is limited to " + MAX_EXECUTION_TEST_CASES + " cases");
         }
         long uniqueIds = testCases.stream()
                 .map(SecurityTestCase::testId)
