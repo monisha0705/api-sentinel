@@ -229,7 +229,19 @@ Request body contains a `definition` using the `SecurityGraphDefinition` structu
 
 Successful response is an array of strategy results containing `strategy`, `generatedTestCount`, `generationTimeMillis`, and `testCases`. Generation time is a single-run measurement and should not be treated as a statistically reliable performance result without repeated controlled trials. RULE_BASED enumerates identity/resource/endpoint and identity/role/endpoint combinations directly from the supplied model. GRAPH_GUIDED uses graph adjacency relationships. HYBRID returns the deduplicated union. Generation time is a single-run measurement and should not be treated as a statistically reliable performance result without repeated controlled trials.
 
-### 4.6 Generate security test cases
+### 4.6 Execute generated strategy sets
+
+**POST** `/api/v1/tests/execute/strategies`
+
+Content type: `application/json`
+
+Request body: the same `TestGenerationStrategyRequest` used by section 4.5. The service generates each requested strategy set, executes its HTTP requests sequentially against the configured allowlisted target, and persists each strategy as a separate execution-history run.
+
+Successful response is an array containing `strategy`, `generatedTestCount`, `generationTimeMillis`, `executedTestCount`, `passedTestCount`, and `executionResults`.
+
+This endpoint performs real HTTP requests. Review the generated test cases, target host allowlist, credentials, and any potentially state-changing operations before invoking it. It does not reset target state between strategies; controlled reset and repeated-trial orchestration remain future work.
+
+### 4.7 Generate security test cases
 
 **POST** `/api/v1/tests/generate`
 
