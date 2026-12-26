@@ -34,7 +34,7 @@ public class HttpTestExecutionService {
     private String targetBaseUrl;
 
     @Value("${sentinel.target.allowed-hosts:127.0.0.1,localhost}")
-    private String allowedTargetHosts;
+    private String allowedTargetHosts = "127.0.0.1,localhost";
 
     @Value("${sentinel.credentials.alice:}")
     private String alicePassword;
