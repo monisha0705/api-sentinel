@@ -30,6 +30,11 @@ const navigation = [
   { name: 'Research Evaluation', icon: Activity },
 ]
 
+interface ExecutionHistoryItem {
+  id: number
+  passed: boolean
+}
+
 interface SecurityFinding {
   id: number
   findingId: string
@@ -43,10 +48,15 @@ interface SecurityFinding {
 function App() {
   const [activePage, setActivePage] = useState('Overview')
   const [findings, setFindings] = useState<SecurityFinding[]>([])
+  const [executionHistory, setExecutionHistory] = useState<ExecutionHistoryItem[]>([])
   const [endpoints, setEndpoints] = useState<EndpointSummary[]>([])
   const [backendStatus, setBackendStatus] = useState<'checking' | 'connected' | 'unavailable'>('checking')
 
   useEffect(() => {
+    api.get<ExecutionHistoryItem[]>('/tests/history')
+      .then((response) => setExecutionHistory(response.data))
+      .catch((error) => console.error('Failed to load execution history:', error))
+
     api.get<SecurityFinding[]>('/findings')
       .then((response) => setFindings(response.data))
       .catch((error) => console.error('Failed to load overview findings:', error))
@@ -185,8 +195,8 @@ function App() {
                   },
                   {
                     label: 'Tests executed',
-                    value: '—',
-                    note: 'Execution history not persisted',
+                    value: executionHistory.length.toString(),
+                    note: 'Persisted HTTP executions',
                     icon: CheckCircle2,
                     color: 'text-emerald-400',
                     bg: 'bg-emerald-400/10',
