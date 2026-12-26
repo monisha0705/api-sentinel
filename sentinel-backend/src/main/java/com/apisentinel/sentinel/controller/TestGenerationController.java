@@ -23,6 +23,8 @@ import java.time.Instant;
 public class TestGenerationController {
 
     private static final int MAX_EXECUTION_TEST_CASES = 100;
+    private static final java.util.Set<String> ALLOWED_METHODS = java.util.Set.of(
+            "GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS");
 
     private final SecurityGraphService graphService;
     private final GraphGuidedTestGenerator testGenerator;
@@ -70,9 +72,17 @@ public class TestGenerationController {
         if (testCases == null || testCases.isEmpty()
                 || testCases.stream().anyMatch(testCase -> testCase == null
                 || testCase.testId() == null || testCase.testId().isBlank()
-                || testCase.identity() == null || testCase.identity().isBlank())) {
+                || testCase.identity() == null || testCase.identity().isBlank()
+                || testCase.method() == null
+                || !ALLOWED_METHODS.contains(testCase.method().toUpperCase(java.util.Locale.ROOT))
+                || testCase.endpoint() == null
+                || !testCase.endpoint().startsWith("/")
+                || testCase.endpoint().startsWith("//")
+                || testCase.endpoint().contains("?")
+                || testCase.endpoint().contains("#")
+                || testCase.endpoint().contains("\\"))) {
             throw new IllegalArgumentException(
-                    "At least one test case is required, and every case must have a test ID and identity");
+                    "Every test case requires a test ID, identity, supported HTTP method, and safe absolute API path");
         }
         if (testCases.size() > MAX_EXECUTION_TEST_CASES) {
             throw new IllegalArgumentException(
