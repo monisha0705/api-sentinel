@@ -159,7 +159,7 @@ function TestRunsPage({ endpoints }: TestRunsPageProps) {
   const [strategyResults, setStrategyResults] = useState<StrategyGenerationResult[]>([])
   const [strategyExecutionResults, setStrategyExecutionResults] = useState<StrategyExecutionResult[]>([])
   const [strategyExecuting, setStrategyExecuting] = useState(false)
-  const [customDefinition, setCustomDefinition] = const [customDefinition, setCustomDefinition] = useState(JSON.stringify({
+  const [customDefinition, setCustomDefinition] = useState(JSON.stringify({
 
   identities: [
     { id: 'alice', name: 'Alice', description: 'Customer benchmark identity' },
