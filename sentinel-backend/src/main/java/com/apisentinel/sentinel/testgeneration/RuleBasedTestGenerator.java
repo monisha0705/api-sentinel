@@ -70,7 +70,7 @@ public class RuleBasedTestGenerator {
                         (first, duplicate) -> first));
         for (var endpoint : endpoints) {
             if (endpoint == null) continue;
-            String endpointId = endpoint.method().toUpperCase() + ":" + endpoint.path();
+            String endpointId = endpoint.method().toUpperCase(Locale.ROOT) + ":" + endpoint.path();
             List<String> required = safe(model.endpointRoleRequirements()).stream()
                     .filter(edge -> edge != null && endpointId.equals(edge.endpointId()))
                     .map(edge -> roleNames.get(edge.roleId()))
