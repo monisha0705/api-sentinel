@@ -30,6 +30,7 @@ interface StrategyExecutionResult {
   strategy: string
   generatedTestCount: number
   generationTimeMillis: number
+  executionTimeMillis: number
   executedTestCount: number
   passedTestCount: number
   executionResults: TestExecutionResult[]
@@ -430,7 +431,7 @@ try {
                   </span>
                 </div>
                 <p className="mt-2 text-xs text-gray-500">
-                  Generated {result.generatedTestCount} · Executed {result.executedTestCount} · Generation {result.generationTimeMillis} ms
+                  Generated {result.generatedTestCount} · Executed {result.executedTestCount} · Generation {result.generationTimeMillis} ms · Execution {result.executionTimeMillis} ms
                 </p>
               </div>
             ))}
