@@ -661,13 +661,13 @@ The project distinguishes between implemented functionality and planned research
 | HTTP and workflow execution history persistence | Implemented |
 | Research metric calculation including false positive rate | Implemented API |
 | Strategy prediction comparison against supplied ground truth | Implemented API/UI |
-| On-demand execution of multiple strategy sets | Implemented; 100-request cap, per-strategy history, automatic BOLA/BFLA finding detection and persistence; no target reset or repeated controlled trials |
+| On-demand execution of multiple strategy sets | Implemented; 100-request cap, per-strategy history, automatic BOLA/BFLA finding detection and persistence; no target reset or repeated controlled HTTP trials |\n| Repeated generation-only experiments | Implemented; seeded randomized strategy order, 1–30 repetitions, persisted trials and aggregate generation timing statistics |
 | React frontend for specification, graph, test, findings, prioritization and metric workflows | Implemented |
 | Persistent project and target configuration management | Implemented API and React workspace; credentials are not stored |\n| Persisted reusable security graph snapshots | Implemented as validated serialized graph definitions in project records |
 | Persisted graph snapshots and policy management | Planned extension |
 | Mutation-oriented BOLA generation | Implemented for PUT, PATCH and DELETE; target-specific payload validation may require manual interpretation |\n| Bounded multi-hop graph path exploration | Implemented through POST /api/v1/graph/paths; maximum depth 8 and maximum 100 paths |
 | Learned/adaptive scheduling based on measured outcomes | Planned extension; current graph-aware priority is a deterministic heuristic |
-| Controlled repeated experiments, target reset, randomization and aggregate statistical reporting | Planned extension |
+| Controlled repeated HTTP experiments with target reset and detector outcome aggregation | Planned extension; generation-only repeated trials are implemented |
 | Automated research reporting/export | Planned extension |
 
 **Status note:** Implemented means the code and integration are present in the repository. Runtime correctness and compatibility still require the project test/build validation. Planned means the feature is not yet established as implemented functionality.
