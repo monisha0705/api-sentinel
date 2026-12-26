@@ -201,7 +201,7 @@ Content type: `application/json`
 
 Request body: the same `SecurityGraphDefinition` structure as section 4.3.
 
-Successful response: `200 OK`, a JSON array of `SecurityTestCase` objects. The generator uses the supplied identity-role, ownership, endpoint-access and endpoint-role relationships to produce applicable BOLA and BFLA test cases. Current BOLA generation is read-oriented and targets GET endpoints; mutation-oriented BOLA generation for PUT, PATCH, and DELETE remains a limitation. BOLA generation applies to any identity with at least one `OWNS` relationship; it does not require a benchmark-specific role name. BFLA generation uses the endpoint's `REQUIRES_ROLE` relationships.
+Successful response: `200 OK`, a JSON array of `SecurityTestCase` objects. The generator uses the supplied identity-role, ownership, endpoint-access and endpoint-role relationships to produce applicable BOLA and BFLA test cases. BOLA generation supports GET, PUT, PATCH, and DELETE endpoints with one path parameter bound to a resource. GET probes expect an authorization-safe 404 response; mutation probes expect 403. PUT/PATCH probes send an empty JSON object, so target-specific required-field validation may produce a non-authorization response and should be reviewed as inconclusive rather than a confirmed authorization result. BOLA generation applies to any identity with at least one `OWNS` relationship; it does not require a benchmark-specific role name. BFLA generation uses the endpoint's `REQUIRES_ROLE` relationships.
 
 ### 4.5 Generate test sets using multiple strategies
 
@@ -461,6 +461,45 @@ Request body supplies one independently reviewed ground-truth list and one predi
 
 Successful response is a JSON object keyed by strategy name; each value contains the confusion-matrix counts, precision, recall, F1 score, accuracy, and false positive rate. This endpoint evaluates supplied predictions only. It does not execute strategies, create ground truth, or establish that one strategy is superior.
 
+### 4.19 Persistent security projects, targets, and graph snapshots
+
+Projects persist a reusable security graph definition and optional target base URL. Credentials are deliberately not stored in project records.
+
+**POST** `/api/v1/projects` — create a project (returns `201 Created`).
+
+**GET** `/api/v1/projects` — list projects ordered by most recently updated.
+
+**GET** `/api/v1/projects/{id}` — retrieve a project and its saved graph definition.
+
+**PUT** `/api/v1/projects/{id}` — replace project metadata, target URL, and graph definition.
+
+**DELETE** `/api/v1/projects/{id}` — delete a project (returns `204 No Content`).
+
+Request body for create/update:
+
+```json
+{
+  "name": "Sentinel Bank authorization model",
+  "description": "Local synthetic benchmark",
+  "targetBaseUrl": "http://127.0.0.1:8081",
+  "graphDefinition": {
+    "identities": [],
+    "roles": [],
+    "resources": [],
+    "identityRoles": [],
+    "ownerships": [],
+    "endpointAccesses": [],
+    "endpointRoleRequirements": [],
+    "endpoints": [],
+    "workflowStates": [],
+    "workflowTransitions": [],
+    "endpointWorkflowPolicies": []
+  }
+}
+```
+
+The graph definition is validated by the same configurable graph builder before persistence. Target URLs must be HTTP(S), include a host, and exclude embedded credentials, query strings, and fragments. Project target URLs are configuration metadata; they do not override the scanner's independently enforced host allowlist or execution target setting. Missing project IDs return 404.
+
 ## 5. Sentinel Bank benchmark API
 
 Sentinel Bank is the target application that the scanner exercises. Its routes are not scanner-management endpoints. The stateful workflow currently uses these target operations:
@@ -498,6 +537,6 @@ Successful controller responses return their DTO/list values directly. A univers
 
 ## 8. Implementation status
 
-This document is intentionally limited to the implemented controller surface described above. Features such as platform-user authentication, project and membership management, refresh-token rotation, generic pagination, and a universal response envelope must be documented as planned only if and when they are implemented and tested.
+This document is intentionally limited to the implemented controller surface described above. Features such as platform-user authentication, project membership management, refresh-token rotation, generic pagination, and a universal response envelope are not implemented.
 
 When an endpoint changes, update this document alongside its controller/DTO changes and corresponding tests.
