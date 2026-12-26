@@ -26,8 +26,13 @@ public class FindingDetectionService {
 
         for (SecurityTestCase testCase : testCases) {
 
+            if (testCase == null || testCase.testId() == null) {
+                continue;
+            }
+
             TestExecutionResult result = executionResults.stream()
-                    .filter(r -> r.testId().equals(testCase.testId()))
+                    .filter(java.util.Objects::nonNull)
+                    .filter(candidate -> testCase.testId().equals(candidate.testId()))
                     .findFirst()
                     .orElse(null);
 
@@ -88,11 +93,15 @@ public class FindingDetectionService {
     public List<SecurityFinding> detectStatefulFinding(
             StatefulPaymentTestExecutionService.StatefulTestExecutionResult result) {
 
-        if (result == null || result.invariantPreserved()) {
+        if (result == null || result.invariantPreserved()
+                || result.steps() == null || result.steps().isEmpty()
+                || result.expectedFinalState() == null
+                || result.finalState() == null) {
             return List.of();
         }
 
         TestExecutionResult approvalStep = result.steps().stream()
+                .filter(java.util.Objects::nonNull)
                 .filter(step -> "BL-001-APPROVE".equals(step.testId()))
                 .findFirst()
                 .orElse(null);
