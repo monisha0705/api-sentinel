@@ -345,6 +345,8 @@ Successful response: `200 OK`, an array of persisted execution records containin
 
 Content type: `application/json`
 
+A workflow may contain at most 50 action steps; the initial and final state reads are added automatically.
+
 The request defines an identity, a state-read endpoint, a JSON Pointer to the state field, expected initial/final states, and an ordered list of HTTP steps.
 
 ```json
