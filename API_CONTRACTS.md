@@ -467,11 +467,16 @@ The benchmark target has its own test identities and authorization behavior. Do 
 
 ## 7. Error handling and status codes
 
-Only the status behavior explicitly visible in the controller implementations is stated above. The specification upload controller returns:
+The specification upload controller returns:
 - `400` for an empty upload or an invalid specification
 - `500` when the uploaded file cannot be read
 
-The other controllers return their successful DTO/list values directly. This document does not assert a global error envelope, trace ID format, pagination contract, or uniform validation behavior because those are not established by the controller contracts reviewed for this document.
+The test execution exception handler also returns:
+- `400` with `status: INVALID_REQUEST` and a `reason` for `IllegalArgumentException`
+- `409` with `status: BLOCKED` when required benchmark credentials are not configured
+- `500` with a generic `ERROR` response for other `IllegalStateException` execution failures
+
+Successful controller responses return their DTO/list values directly. A universal response envelope, trace ID format, and generic pagination contract are not implemented.
 
 ## 8. Implementation status
 
