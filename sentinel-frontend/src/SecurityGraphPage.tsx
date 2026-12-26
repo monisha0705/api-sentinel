@@ -54,7 +54,7 @@ function SecurityGraphPage({ endpoints }: SecurityGraphPageProps) {
   const [error, setError] = useState('')
   const [graphInfo, setGraphInfo] =
     useState<SecurityGraphResponse | null>(null)
-  const [definition, setDefinition] = const [definition, setDefinition] = useState(JSON.stringify({
+  const [definition, setDefinition] = useState(JSON.stringify({
 
   identities: [
     { id: 'alice', name: 'Alice', description: 'Customer benchmark identity' },
