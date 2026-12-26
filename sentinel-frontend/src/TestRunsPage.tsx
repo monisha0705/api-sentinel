@@ -234,6 +234,11 @@ try {
   }
 
   const executeStrategySets = async () => {
+    const approved = window.confirm(
+      'This will send every generated RULE_BASED, GRAPH_GUIDED, and HYBRID request to the configured target. Some requests may change target state. Continue only if you own or are authorized to test this target.'
+    )
+    if (!approved) return
+
     try {
       setStrategyExecuting(true)
       setError('')
