@@ -18,6 +18,9 @@ import java.util.Map;
 public class OpenApiParserService {
 
     public List<EndpointSummary> parse(String specification) {
+        if (specification == null || specification.isBlank()) {
+            throw new IllegalArgumentException("OpenAPI specification content is required");
+        }
 
         ParseOptions options = new ParseOptions();
         // Do not resolve external references: uploaded specifications are untrusted input.
@@ -55,9 +58,29 @@ public class OpenApiParserService {
                 PathItem.HttpMethod method = operationEntry.getKey();
                 Operation operation = operationEntry.getValue();
 
-                int parameterCount = operation.getParameters() == null
-                        ? 0
-                        : operation.getParameters().size();
+                // OpenAPI permits parameters to be declared at either the
+                // path-item level or the operation level. Operation-level
+                // parameters override path-level parameters with the same
+                // (name, in) pair, so count the merged effective set.
+                Map<String, io.swagger.v3.oas.models.parameters.Parameter> effectiveParameters =
+                        new java.util.LinkedHashMap<>();
+                if (pathItem.getParameters() != null) {
+                    for (var parameter : pathItem.getParameters()) {
+                        if (parameter != null) {
+                            effectiveParameters.put(
+                                    parameter.getIn() + ":" + parameter.getName(), parameter);
+                        }
+                    }
+                }
+                if (operation.getParameters() != null) {
+                    for (var parameter : operation.getParameters()) {
+                        if (parameter != null) {
+                            effectiveParameters.put(
+                                    parameter.getIn() + ":" + parameter.getName(), parameter);
+                        }
+                    }
+                }
+                int parameterCount = effectiveParameters.size();
 
                 boolean requestBodyRequired =
                         operation.getRequestBody() != null
