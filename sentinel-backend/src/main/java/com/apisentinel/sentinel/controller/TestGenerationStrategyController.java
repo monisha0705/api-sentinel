@@ -15,6 +15,8 @@ import java.util.List;
 @RequestMapping("/api/v1/tests")
 public class TestGenerationStrategyController {
 
+    private static final int MAX_STRATEGY_EXECUTION_REQUESTS = 500;
+
     private final TestGenerationStrategyService strategyService;
     private final HttpTestExecutionService executionService;
     private final TestExecutionHistoryService historyService;
@@ -44,6 +46,14 @@ public class TestGenerationStrategyController {
     public List<StrategyExecutionResult> executeStrategies(
             @RequestBody TestGenerationStrategyRequest request) {
         List<StrategyGenerationResult> generated = strategyService.generate(request);
+        int totalRequests = generated.stream()
+                .mapToInt(StrategyGenerationResult::generatedTestCount)
+                .sum();
+        if (totalRequests > MAX_STRATEGY_EXECUTION_REQUESTS) {
+            throw new IllegalArgumentException(
+                    "Strategy execution is limited to " + MAX_STRATEGY_EXECUTION_REQUESTS
+                            + " generated requests per invocation; split the model or strategy set");
+        }
         return generated.stream().map(strategy -> {
             List<SecurityTestCase> testCases = strategy.testCases();
             long executionStarted = System.nanoTime();
