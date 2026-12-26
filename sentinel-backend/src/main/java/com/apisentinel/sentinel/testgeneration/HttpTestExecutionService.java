@@ -245,6 +245,15 @@ public class HttpTestExecutionService {
         }
     }
 
+    private boolean isLoopbackHost(String host) {
+        String normalized = host == null ? "" : host
+                .replace("[", "").replace("]", "")
+                .toLowerCase(Locale.ROOT);
+        return normalized.equals("localhost")
+                || normalized.equals("::1")
+                || normalized.startsWith("127.");
+    }
+
     private HttpResponse<String> sendRequest(
             String username,
             String method,
@@ -282,6 +291,12 @@ public class HttpTestExecutionService {
         if (!hostAllowed) {
             throw new IllegalStateException(
                     "Configured target host is not allowlisted. Add it to sentinel.target.allowed-hosts only for an authorized target."
+            );
+        }
+        if ("http".equalsIgnoreCase(baseUri.getScheme())
+                && !isLoopbackHost(configuredHost)) {
+            throw new IllegalStateException(
+                    "Remote targets must use HTTPS because scanner credentials are sent with each request."
             );
         }
 
