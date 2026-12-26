@@ -96,24 +96,26 @@ The current implementation provides the following capabilities.
 
 ### Security graph construction
 
-- Represent benchmark identities and roles.
-- Represent resources and API endpoints.
-- Construct security-related relationships.
-- Provide a graph representation for security testing.
+- Build the original Sentinel Bank benchmark graph.
+- Build configurable graphs from caller-supplied identities, roles, resources, ownerships, endpoint-resource access relationships, and endpoint role requirements.
+- Validate duplicate identifiers, missing references, endpoint methods, and endpoint paths.
+- Visualize both benchmark and configurable graphs in the frontend.
 
-The current graph is benchmark-specific: it uses the synthetic Alice, Bob, and Admin identities, fixed benchmark account ownership, and endpoint-path heuristics. It does not yet infer arbitrary authorization policies from an uploaded OpenAPI document.
+The configurable graph is an explicit security model supplied by the operator. OpenAPI parsing extracts endpoint structure; it does not automatically infer ownership or authorization policy from an arbitrary specification.
 
 ### Security test generation
 
-- Generate BOLA test cases.
-- Generate BFLA test cases.
-- Use benchmark identities and security relationships to construct test scenarios.
+- Generate BOLA tests from cross-identity resource ownership and endpoint access relationships.
+- Generate BFLA tests from endpoint role requirements and identities that lack the required role.
+- Resolve a single endpoint path parameter from an associated resource identifier so generated requests use concrete paths.
+- Support custom identity and role names without requiring Alice, Bob, or a CUSTOMER role.
 
 ### HTTP execution
 
-- Execute generated test cases against the configured target.
-- Use the corresponding benchmark identity credentials.
-- Capture observed HTTP behavior.
+- Execute generated test cases against the configured target host.
+- Use benchmark credentials or per-identity credentials configured outside the graph model.
+- Capture observed HTTP status, response evidence, and execution time.
+- Keep endpoint requests on the configured target host and apply request timeouts.
 
 ### Stateful workflow testing
 
