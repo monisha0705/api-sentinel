@@ -106,7 +106,7 @@ The configurable graph is an explicit security model supplied by the operator. O
 
 ### Security test generation
 
-- Generate BOLA tests from cross-identity resource ownership and endpoint access relationships.
+- Generate read-oriented BOLA tests for GET endpoints from cross-identity resource ownership and endpoint access relationships.
 - Generate BFLA tests from endpoint role requirements and identities that lack the required role.
 - Generate comparable `RULE_BASED`, `GRAPH_GUIDED`, and deduplicated `HYBRID` test sets from the same explicit security model, with generation counts and elapsed time.
 - Prioritize generated test cases using deterministic vulnerability-class and operation-risk heuristics, with a score and rationale.
@@ -726,6 +726,7 @@ The current benchmark does not represent every possible REST API architecture or
 Further work is required in:
 
 - Benchmark scenario expansion.
+- Mutation-oriented BOLA coverage for PUT, PATCH, and DELETE operations; current generated BOLA cases focus on GET requests.
 - General-purpose identity and authorization modelling.
 - Broader business workflow coverage.
 - Advanced graph exploration.
