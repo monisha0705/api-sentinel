@@ -98,7 +98,7 @@ The current implementation provides the following capabilities.
 
 - Build the original Sentinel Bank benchmark graph.
 - Build configurable graphs from caller-supplied identities, roles, resources, ownerships, endpoint-resource access relationships, and endpoint role requirements.
-- Validate duplicate identifiers, missing references, endpoint methods, and endpoint paths.
+- Validate duplicate identifiers, missing references, endpoint methods, and endpoint paths.\n- Represent workflow states, valid state transitions, endpoint preconditions, and resulting states.
 - Visualize both benchmark and configurable graphs in the frontend.
 
 The configurable graph is an explicit security model supplied by the operator. OpenAPI parsing extracts endpoint structure; it does not automatically infer ownership or authorization policy from an arbitrary specification.
