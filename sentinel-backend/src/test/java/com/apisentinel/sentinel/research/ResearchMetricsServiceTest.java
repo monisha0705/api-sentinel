@@ -2,8 +2,9 @@ package com.apisentinel.sentinel.research;
 
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
 import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -26,30 +27,7 @@ class ResearchMetricsServiceTest {
         assertEquals(2.0 / 3.0, result.recall(), 0.000001);
         assertEquals(2.0 / 3.0, result.f1Score(), 0.000001);
         assertEquals(3.0 / 5.0, result.accuracy(), 0.000001);
-    
-    @Test
-    void shouldCompareMultipleStrategiesAgainstSharedGroundTruth() {
-        var results = service.compare(
-                List.of(true, false, true, false),
-                java.util.Map.of(
-                        "GRAPH_GUIDED", List.of(true, false, false, false),
-                        "RULE_BASED", List.of(true, true, true, false)
-                )
-        );
-
-        assertEquals(List.of("GRAPH_GUIDED", "RULE_BASED"),
-                new java.util.ArrayList<>(results.keySet()));
-        assertEquals(1.0, results.get("GRAPH_GUIDED").precision());
-        assertEquals(0.5, results.get("GRAPH_GUIDED").recall());
-        assertEquals(0.5, results.get("RULE_BASED").precision());
     }
-
-    @Test
-    void shouldRejectEmptyStrategyComparisons() {
-        assertThrows(IllegalArgumentException.class,
-                () -> service.compare(List.of(true), java.util.Map.of()));
-    }
-}
 
     @Test
     void shouldReturnZeroForUndefinedPrecisionAndRecall() {
@@ -76,5 +54,28 @@ class ResearchMetricsServiceTest {
                 () -> service.evaluate(List.of(), List.of()));
         assertThrows(IllegalArgumentException.class,
                 () -> service.evaluate(Arrays.asList(true, null), List.of(true, false)));
+    }
+
+    @Test
+    void shouldCompareMultipleStrategiesAgainstSharedGroundTruth() {
+        var results = service.compare(
+                List.of(true, false, true, false),
+                Map.of(
+                        "GRAPH_GUIDED", List.of(true, false, false, false),
+                        "RULE_BASED", List.of(true, true, true, false)
+                )
+        );
+
+        assertEquals(List.of("GRAPH_GUIDED", "RULE_BASED"),
+                new java.util.ArrayList<>(results.keySet()));
+        assertEquals(1.0, results.get("GRAPH_GUIDED").precision());
+        assertEquals(0.5, results.get("GRAPH_GUIDED").recall());
+        assertEquals(0.5, results.get("RULE_BASED").precision());
+    }
+
+    @Test
+    void shouldRejectEmptyStrategyComparisons() {
+        assertThrows(IllegalArgumentException.class,
+                () -> service.compare(List.of(true), Map.of()));
     }
 }
