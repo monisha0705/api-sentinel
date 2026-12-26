@@ -64,6 +64,11 @@ public class TestGenerationController {
     @PostMapping("/execute")
     public List<TestExecutionResult> executeTests(
             @RequestBody List<SecurityTestCase> testCases) {
+        if (testCases == null || testCases.isEmpty()
+                || testCases.stream().anyMatch(java.util.Objects::isNull)) {
+            throw new IllegalArgumentException(
+                    "At least one non-null security test case is required");
+        }
 
         List<TestExecutionResult> results = testCases.stream()
                 .map(executionService::execute)
