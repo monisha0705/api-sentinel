@@ -11,6 +11,19 @@ import java.util.Map;
 @RestControllerAdvice
 public class TestExecutionExceptionHandler {
 
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<Map<String, Object>> handleIllegalArgument(
+            IllegalArgumentException exception) {
+        String message = exception.getMessage();
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(
+                Map.of(
+                        "status", "INVALID_REQUEST",
+                        "reason", message == null ? "Request validation failed" : message,
+                        "timestamp", Instant.now().toString()
+                )
+        );
+    }
+
     @ExceptionHandler(IllegalStateException.class)
     public ResponseEntity<Map<String, Object>> handleIllegalState(
             IllegalStateException exception) {
