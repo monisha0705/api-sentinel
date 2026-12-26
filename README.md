@@ -102,7 +102,7 @@ The current implementation provides the following capabilities.
 - Represent workflow states, valid state transitions, endpoint preconditions, and resulting states.
 - Visualize both benchmark and configurable graphs in the frontend.
 
-The configurable graph is an explicit security model supplied by the operator. OpenAPI parsing extracts endpoint structure; it does not automatically infer ownership or authorization policy from an arbitrary specification.
+The configurable graph is an explicit security model supplied by the operator. OpenAPI parsing extracts endpoint structure; it does not automatically infer ownership or authorization policy from an arbitrary specification. The frontend's example model is aligned with Sentinel Bank's `/api/accounts/{id}` and `/api/payments/{id}/approve` routes; replace the model's identities, resources, and endpoints when targeting another API.
 
 ### Security test generation
 
