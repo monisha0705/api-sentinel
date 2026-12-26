@@ -30,6 +30,9 @@ public class TestExecutionEntity {
     @Column(name = "target_resource", length = 150)
     private String targetResource;
 
+    @Column(name = "expected_state", length = 255)
+    private String expectedState;
+
     @Column(name = "expected_status", nullable = false)
     private int expectedStatus;
 
@@ -54,6 +57,7 @@ public class TestExecutionEntity {
         this.identity = result.identity();
         this.endpoint = result.endpoint();
         this.targetResource = testCase.targetResource();
+        this.expectedState = testCase.expectedState();
         this.expectedStatus = result.expectedStatus();
         this.actualStatus = result.actualStatus();
         this.passed = result.passed();
@@ -68,6 +72,7 @@ public class TestExecutionEntity {
     public String getIdentity() { return identity; }
     public String getEndpoint() { return endpoint; }
     public String getTargetResource() { return targetResource; }
+    public String getExpectedState() { return expectedState; }
     public int getExpectedStatus() { return expectedStatus; }
     public int getActualStatus() { return actualStatus; }
     public boolean isPassed() { return passed; }
