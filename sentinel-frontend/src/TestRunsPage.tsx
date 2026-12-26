@@ -42,6 +42,19 @@ interface ExecutionHistoryItem {
   executedAt: string
 }
 
+interface GenericWorkflowResult {
+  scenarioId: string
+  scenarioName: string
+  identity: string
+  initialState: string
+  finalState: string
+  expectedFinalState: string
+  invariantPreserved: boolean
+  passed: boolean
+  steps: TestExecutionResult[]
+  executedAt: string
+}
+
 interface StatefulResult {
   scenarioId: string
   scenarioName: string
@@ -107,6 +120,14 @@ function TestRunsPage({ endpoints }: TestRunsPageProps) {
   const [error, setError] = useState('')
   const [successMessage, setSuccessMessage] = useState('')
   const [history, setHistory] = useState<ExecutionHistoryItem[]>([])
+  const [workflowScenario, setWorkflowScenario] = useState(JSON.stringify({
+    scenarioId: 'WF-INVOICE-001', scenarioName: 'Customer attempts unauthorized invoice approval',
+    identity: 'user-a', stateEndpoint: '/api/invoices/101', stateJsonPointer: '/status',
+    expectedInitialState: 'PENDING', expectedFinalState: 'PENDING',
+    steps: [{ testId: 'WF-INVOICE-001-APPROVE', method: 'POST', endpoint: '/api/invoices/101/approve', requestBody: null, expectedStatus: 403, description: 'Customer attempts an administrator-only approval' }],
+  }, null, 2))
+  const [genericWorkflowResult, setGenericWorkflowResult] = useState<GenericWorkflowResult | null>(null)
+  const [genericWorkflowFindings, setGenericWorkflowFindings] = useState<SecurityFinding[]>([])
   const [customDefinition, setCustomDefinition] = useState(JSON.stringify({
     identities: [{ id: 'user-a', name: 'User A', description: 'Customer identity' }, { id: 'user-b', name: 'User B', description: 'Customer identity' }, { id: 'admin', name: 'Administrator', description: 'Privileged identity' }],
     roles: [{ id: 'customer', name: 'CUSTOMER', description: 'Customer role' }, { id: 'administrator', name: 'ADMIN', description: 'Administrator role' }],
@@ -217,6 +238,30 @@ try {
       ))
     } finally {
       setExecuting(false)
+    }
+  }
+
+  const executeGenericWorkflow = async () => {
+    try {
+      setStatefulExecuting(true)
+      setError('')
+      setSuccessMessage('')
+      setGenericWorkflowResult(null)
+      setGenericWorkflowFindings([])
+      const scenario = JSON.parse(workflowScenario)
+      const response = await api.post<GenericWorkflowResult>('/tests/execute/workflow', scenario)
+      setGenericWorkflowResult(response.data)
+      const findingResponse = await api.post<SecurityFinding[]>('/findings/detect/workflow', response.data)
+      setGenericWorkflowFindings(findingResponse.data)
+      setSuccessMessage(findingResponse.data.length > 0
+        ? `${findingResponse.data.length} generic workflow finding(s) detected and persisted.`
+        : 'Generic workflow completed. No business-logic invariant violation was detected.')
+    } catch (err) {
+      setError(err instanceof SyntaxError
+        ? 'The workflow scenario must be valid JSON.'
+        : getRequestErrorMessage(err, 'Unable to execute the generic workflow scenario.'))
+    } finally {
+      setStatefulExecuting(false)
     }
   }
 
@@ -336,6 +381,40 @@ try {
           </div>
         )}
       </section>
+<section className="rounded-xl border border-white/10 bg-[#111116] p-6">
+        <div className="flex items-center gap-2">
+          <Workflow className="text-violet-400" size={20} />
+          <h2 className="font-semibold text-white">Configurable workflow testing</h2>
+        </div>
+        <p className="mt-2 text-sm text-gray-400">
+          Execute an operator-defined sequence, read resource state before and after it, and check the expected final-state invariant. Configure identity credentials and the target host first.
+        </p>
+        <textarea value={workflowScenario} onChange={event => setWorkflowScenario(event.target.value)}
+          rows={14} spellCheck={false} aria-label="Workflow scenario JSON"
+          className="mt-4 w-full rounded-lg border border-white/10 bg-black/30 p-3 font-mono text-xs text-gray-200 outline-none focus:border-violet-500" />
+        <button onClick={executeGenericWorkflow} disabled={statefulExecuting}
+          className="mt-3 rounded-lg border border-violet-500/40 px-4 py-2 text-sm text-violet-300 hover:bg-violet-500/10 disabled:opacity-50">
+          Execute Configurable Workflow
+        </button>
+        {genericWorkflowResult && (
+          <div className="mt-5 rounded-lg border border-white/10 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="font-medium text-white">{genericWorkflowResult.scenarioName}</p>
+              <span className={genericWorkflowResult.invariantPreserved ? 'text-emerald-400' : 'text-red-400'}>
+                {genericWorkflowResult.invariantPreserved ? 'Invariant preserved' : 'Invariant violated'}
+              </span>
+            </div>
+            <p className="mt-2 text-sm text-gray-400">
+              Initial: {genericWorkflowResult.initialState} · Final: {genericWorkflowResult.finalState} · Expected: {genericWorkflowResult.expectedFinalState}
+            </p>
+            <p className="mt-2 text-xs text-gray-500">{genericWorkflowResult.steps.length} HTTP steps executed</p>
+            {genericWorkflowFindings.map(finding => (
+              <p key={finding.findingId} className="mt-3 text-sm text-red-300">{finding.findingId}: {finding.description}</p>
+            ))}
+          </div>
+        )}
+      </section>
+
 <section className="rounded-xl border border-white/10 bg-[#111116] p-6">
         <div className="flex items-center gap-2">
           <Workflow className="text-emerald-400" size={20} />
