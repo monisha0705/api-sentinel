@@ -2,6 +2,7 @@ package com.apisentinel.sentinel.controller;
 
 import com.apisentinel.sentinel.testgeneration.SecurityTestCase;
 import com.apisentinel.sentinel.testgeneration.TestExecutionHistoryService;
+import com.apisentinel.sentinel.testgeneration.TestExecutionResult;
 import com.apisentinel.sentinel.testgeneration.WorkflowTestExecutionService;
 import com.apisentinel.sentinel.testgeneration.WorkflowTestScenario;
 import org.springframework.web.bind.annotation.*;
@@ -28,30 +29,37 @@ public class WorkflowTestController {
         WorkflowTestExecutionService.WorkflowExecutionResult result =
                 workflowService.execute(scenario);
 
-        // Keep generic workflow steps in the same persisted execution history
-        // as generated HTTP tests, including the initial/final state-oracle reads.
+        // Persist action requests and the initial/final state-oracle reads as
+        // one run so the history view represents the complete workflow.
         List<SecurityTestCase> testCases = result.steps().stream()
-                .map(step -> new SecurityTestCase(
-                        step.testId(),
-                        step.testId().endsWith("-INITIAL")
-                                || step.testId().endsWith("-FINAL")
-                                ? "STATE_VERIFICATION" : "BUSINESS_LOGIC",
-                        result.identity(),
-                        "GET".equalsIgnoreCase(step.testId()) ? "GET" : inferMethod(scenario, step.testId()),
-                        step.endpoint(),
-                        scenario.scenarioId(),
-                        "Workflow execution: " + scenario.scenarioName(),
-                        step.expectedStatus()))
+                .map(step -> toHistoryCase(scenario, step))
                 .toList();
         historyService.saveRun(testCases, result.steps());
         return result;
     }
 
-    private String inferMethod(WorkflowTestScenario scenario, String testId) {
-        return scenario.steps().stream()
-                .filter(step -> step.testId().equals(testId))
-                .map(WorkflowTestScenario.WorkflowStep::method)
+    private SecurityTestCase toHistoryCase(
+            WorkflowTestScenario scenario,
+            TestExecutionResult result) {
+        WorkflowTestScenario.WorkflowStep action = scenario.steps().stream()
+                .filter(step -> step.testId().equals(result.testId()))
                 .findFirst()
-                .orElse("GET");
+                .orElse(null);
+
+        boolean stateRead = action == null;
+        return new SecurityTestCase(
+                result.testId(),
+                stateRead ? "STATE_VERIFICATION" : "BUSINESS_LOGIC",
+                scenario.identity(),
+                stateRead ? "GET" : action.method(),
+                result.endpoint(),
+                scenario.scenarioId(),
+                stateRead
+                        ? "Workflow state verification: " + scenario.scenarioName()
+                        : action.description(),
+                result.expectedStatus(),
+                stateRead ? null : action.requestBody(),
+                "Workflow scenario: " + scenario.scenarioId(),
+                stateRead ? scenario.expectedFinalState() : null);
     }
 }
