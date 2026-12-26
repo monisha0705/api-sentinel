@@ -4,6 +4,7 @@ import SpecificationsPage, { type EndpointSummary } from './SpecificationsPage'
 import SecurityGraphPage from './SecurityGraphPage'
 import TestRunsPage from './TestRunsPage'
 import FindingsPage from './FindingsPage'
+import ResearchEvaluationPage from './ResearchEvaluationPage'
 import api from './api/client'
 
 import {
@@ -26,6 +27,7 @@ const navigation = [
   { name: 'Security Graph', icon: Network },
   { name: 'Test Runs', icon: Play },
   { name: 'Findings', icon: Bug },
+  { name: 'Research Evaluation', icon: Activity },
 ]
 
 interface SecurityFinding {
@@ -345,6 +347,8 @@ function App() {
   <TestRunsPage endpoints={endpoints} />
 ) : activePage === 'Findings' ? (
   <FindingsPage />
+) : activePage === 'Research Evaluation' ? (
+  <ResearchEvaluationPage />
 ) : (
             <section className="rounded-xl border border-white/10 bg-[#111116] p-8">
               <h3 className="text-xl font-semibold text-white">
