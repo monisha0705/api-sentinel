@@ -122,7 +122,8 @@ public class GenerationExperimentService {
         if (!safe.isEmpty() && "=+-@\\t\\r".indexOf(safe.charAt(0)) >= 0) {
             safe = "'" + safe;
         }
-        return '"' + safe.replace("\\"", "\\"\\"") + '"';
+        String escaped = safe.replace(String.valueOf('"'), String.valueOf('"') + '"');
+        return '"' + escaped + '"';
     }
 
     @Transactional(readOnly = true)
