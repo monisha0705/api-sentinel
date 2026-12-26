@@ -279,7 +279,7 @@ Response fields:
 
 The implemented scenario creates a payment, attempts an approval using the customer identity, then retrieves the payment to verify its state. The expected final state is `PENDING`.
 
-### 4.7 Retrieve recent HTTP execution history
+### 4.8 Retrieve recent HTTP execution history
 
 **GET** `/api/v1/tests/history`
 
@@ -287,7 +287,7 @@ Request body: none.
 
 Successful response: `200 OK`, an array of persisted execution records containing the run ID, test ID/type, identity, endpoint, target resource, expected and actual HTTP status, pass/fail result, response evidence, and execution timestamp. The endpoint returns at most the latest 200 records, ordered newest first.
 
-### 4.8 Execute a configurable stateful workflow
+### 4.9 Execute a configurable stateful workflow
 
 **POST** `/api/v1/tests/execute/workflow`
 
@@ -319,7 +319,7 @@ The request defines an identity, a state-read endpoint, a JSON Pointer to the st
 
 The service reads the resource state before the steps, executes each step in order using the configured identity credentials, then reads the state again. A failed initial or final state read, or an initial-state mismatch, is returned as an execution error. The result includes all HTTP step evidence and whether the expected final-state invariant was preserved.
 
-### 4.9 Detect findings from a configurable workflow
+### 4.10 Detect findings from a configurable workflow
 
 **POST** `/api/v1/findings/detect/workflow`
 
@@ -329,7 +329,7 @@ Request body: the `WorkflowExecutionResult` returned by section 4.8.
 
 Successful response: `200 OK`, a JSON array of business-logic findings. Findings are persisted before the response is returned. A finding is raised when a forbidden HTTP operation is accepted or the observed final state differs from the expected final state.
 
-### 4.10 Detect findings from test execution
+### 4.11 Detect findings from test execution
 
 **POST** `/api/v1/findings/detect`
 
@@ -349,7 +349,7 @@ Request body:
 
 Successful response: `200 OK`, a JSON array of detected `SecurityFinding` objects. The controller persists the returned findings before responding.
 
-### 4.11 Detect findings from a stateful scenario
+### 4.12 Detect findings from a stateful scenario
 
 **POST** `/api/v1/findings/detect/stateful`
 
@@ -359,7 +359,7 @@ Request body: a `StatefulTestExecutionResult` object as described in section 4.5
 
 Successful response: `200 OK`, a JSON array of detected `SecurityFinding` objects. The controller persists the returned findings before responding.
 
-### 4.12 Retrieve persisted findings
+### 4.13 Retrieve persisted findings
 
 **GET** `/api/v1/findings`
 
@@ -367,7 +367,7 @@ Request body: none.
 
 Successful response: `200 OK`, a JSON array of persisted `SecurityFindingEntity` objects.
 
-### 4.13 Calculate research evaluation metrics
+### 4.14 Calculate research evaluation metrics
 
 **POST** `/api/v1/research/metrics`
 
@@ -387,7 +387,7 @@ Successful response includes true positives, false positives, true negatives, fa
 This endpoint calculates metrics only. Ground-truth labels must be established independently through manually reviewed benchmark scenarios; the endpoint does not generate or validate ground truth.
 
 
-### 4.14 Compare completed research strategies
+### 4.15 Compare completed research strategies
 
 **POST** `/api/v1/research/metrics/compare`
 
