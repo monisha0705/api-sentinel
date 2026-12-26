@@ -155,6 +155,39 @@ class SecurityGraphServiceTest {
     }
 
     @Test
+    void shouldModelConfigurableWorkflowStatesTransitionsAndEndpointPolicies() {
+        SecurityGraphDefinition definition = new SecurityGraphDefinition(
+                List.of(new SecurityGraphDefinition.Identity("user-a", "User A", "")),
+                List.of(new SecurityGraphDefinition.Role("role-approver", "APPROVER", "")),
+                List.of(new SecurityGraphDefinition.Resource("invoice-1", "Invoice 1", "")),
+                List.of(), List.of(), List.of(), List.of(),
+                List.of(new EndpointSummary("/api/invoices/{id}/approve", "POST",
+                        "approveInvoice", "Approve invoice", List.of(), 1, false)),
+                List.of(
+                        new SecurityGraphDefinition.WorkflowState("pending", "PENDING", ""),
+                        new SecurityGraphDefinition.WorkflowState("approved", "APPROVED", "")
+                ),
+                List.of(new SecurityGraphDefinition.WorkflowTransition("pending", "approved")),
+                List.of(new SecurityGraphDefinition.EndpointWorkflowPolicy(
+                        "POST:/api/invoices/{id}/approve", "pending", "approved"))
+        );
+
+        SecurityGraph graph = service.buildGraph(definition);
+
+        assertTrue(graph.getRelationships().stream().anyMatch(edge ->
+                edge.relationship() == RelationshipType.TRANSITIONS_TO
+                        && graph.getSource(edge).id().equals("pending")
+                        && graph.getTarget(edge).id().equals("approved")));
+        assertTrue(graph.getRelationships().stream().anyMatch(edge ->
+                edge.relationship() == RelationshipType.REQUIRES_STATE
+                        && graph.getSource(edge).id().equals("POST:/api/invoices/{id}/approve")
+                        && graph.getTarget(edge).id().equals("pending")));
+        assertTrue(graph.getRelationships().stream().anyMatch(edge ->
+                edge.relationship() == RelationshipType.PRODUCES_STATE
+                        && graph.getTarget(edge).id().equals("approved")));
+    }
+
+    @Test
     void shouldAddPaymentWorkflowStatesAndTransitions() {
         SecurityGraph graph = service.buildBenchmarkGraph(List.of());
 
