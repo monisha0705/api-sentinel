@@ -256,6 +256,14 @@ Response fields:
 
 The implemented scenario creates a payment, attempts an approval using the customer identity, then retrieves the payment to verify its state. The expected final state is `PENDING`.
 
+### 4.7 Retrieve recent HTTP execution history
+
+**GET** `/api/v1/tests/history`
+
+Request body: none.
+
+Successful response: `200 OK`, an array of persisted execution records containing the run ID, test ID/type, identity, endpoint, target resource, expected and actual HTTP status, pass/fail result, response evidence, and execution timestamp. The endpoint returns at most the latest 200 records, ordered newest first.
+
 ### 4.8 Detect findings from test execution
 
 **POST** `/api/v1/findings/detect`
