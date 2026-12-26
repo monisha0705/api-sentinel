@@ -122,6 +122,7 @@ The configurable graph is an explicit security model supplied by the operator. O
 - Continue batch execution when an individual request fails; failed requests are represented with status code 0 and persisted as unsuccessful execution records.
 - Persist recent HTTP test execution records with run identifiers and expose the latest 200 records.
 - Keep endpoint requests on the configured target host and apply request timeouts.
+- Limit a single direct execution batch to 100 cases, multi-strategy execution to 100 generated requests, and configurable workflows to 50 action steps.
 
 ### Stateful workflow testing
 
