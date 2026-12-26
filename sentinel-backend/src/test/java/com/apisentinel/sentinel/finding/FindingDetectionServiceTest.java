@@ -263,6 +263,34 @@ class FindingDetectionServiceTest {
         assertTrue(detectionService.detectStatefulFinding(result).isEmpty());
     }
 
+
+    @Test
+    void shouldIgnoreNullEntriesInExecutionInputs() {
+        SecurityTestCase testCase = createTestCase(
+                "BOLA-alice-account-202", "BOLA"
+        );
+        TestExecutionResult result = createResult(
+                "BOLA-alice-account-202", 404, 200
+        );
+
+        List<SecurityFinding> findings = detectionService.detectFindings(
+                java.util.Arrays.asList(null, testCase),
+                java.util.Arrays.asList(null, result)
+        );
+
+        assertEquals(1, findings.size());
+    }
+
+    @Test
+    void shouldIgnoreIncompleteStatefulExecutionResults() {
+        var missingSteps = new StatefulPaymentTestExecutionService.StatefulTestExecutionResult(
+                "BL-001", "Scenario", "payment-1", "PENDING", "APPROVED",
+                "PENDING", false, false, null, Instant.now()
+        );
+
+        assertTrue(detectionService.detectStatefulFinding(missingSteps).isEmpty());
+    }
+
     private SecurityTestCase createTestCase(
             String testId,
             String testType
