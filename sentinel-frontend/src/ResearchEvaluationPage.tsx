@@ -110,6 +110,22 @@ export default function ResearchEvaluationPage() {
     }
   }
 
+  async function exportExperiment(id: string) {
+    try {
+      const response = await api.get(`/research/experiments/${id}/export`, { responseType: 'blob' })
+      const url = URL.createObjectURL(response.data)
+      const anchor = document.createElement('a')
+      anchor.href = url
+      anchor.download = `api-sentinel-experiment-${id}.csv`
+      document.body.appendChild(anchor)
+      anchor.click()
+      anchor.remove()
+      URL.revokeObjectURL(url)
+    } catch {
+      setError('Could not export the selected experiment.')
+    }
+  }
+
   async function runGenerationExperiment() {
     setError('')
     setExperiment(null)
@@ -228,7 +244,7 @@ export default function ResearchEvaluationPage() {
           <button onClick={() => void loadExperiments()} disabled={loading} className="rounded-lg border border-white/10 px-4 py-2.5 text-sm text-gray-300">Load saved experiments</button>
         </div>
         {experiment && <div className="mt-5 overflow-x-auto">
-          <p className="mb-3 text-xs text-gray-500">Experiment {experiment.experimentId} · seed {experiment.randomSeed} · {experiment.repetitions} repetitions</p>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><p className="text-xs text-gray-500">Experiment {experiment.experimentId} · seed {experiment.randomSeed} · {experiment.repetitions} repetitions</p><button onClick={() => void exportExperiment(experiment.experimentId)} className="rounded-lg border border-white/10 px-3 py-1.5 text-xs text-gray-300 hover:bg-white/5">Export CSV</button></div>
           <table className="w-full text-left text-sm"><thead className="text-xs text-gray-500"><tr><th>Strategy</th><th>Mean tests</th><th>Mean ms</th><th>Std dev ms</th><th>Min–max ms</th></tr></thead>
             <tbody>{Object.entries(experiment.strategies).map(([strategy, stats]: [string, any]) => <tr key={strategy} className="border-t border-white/10"><td className="py-2 text-white">{strategy}</td><td className="py-2 text-gray-300">{stats.meanGeneratedTests.toFixed(2)}</td><td className="py-2 text-gray-300">{stats.meanGenerationTimeMillis.toFixed(2)}</td><td className="py-2 text-gray-300">{stats.standardDeviationGenerationTimeMillis.toFixed(2)}</td><td className="py-2 text-gray-300">{stats.minimumGenerationTimeMillis}–{stats.maximumGenerationTimeMillis}</td></tr>)}</tbody>
           </table>
