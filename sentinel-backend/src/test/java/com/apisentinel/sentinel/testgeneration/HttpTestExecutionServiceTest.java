@@ -6,6 +6,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.mock.env.MockEnvironment;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
@@ -293,6 +294,35 @@ class HttpTestExecutionServiceTest {
                 IllegalStateException.class,
                 () -> executionService.execute(testCase)
         );
+    }
+
+    @Test
+    void shouldExecuteRequestsForConfigurableGraphIdentityCredentials() {
+        MockEnvironment environment = new MockEnvironment()
+                .withProperty("sentinel.credentials.identities.user-a.username", "custom_user")
+                .withProperty("sentinel.credentials.identities.user-a.password", "custom-test-password");
+        ReflectionTestUtils.setField(executionService, "environment", environment);
+
+        SecurityTestCase testCase = createTestCase(
+                "user-a", "/api/accounts/202", 200
+        );
+
+        TestExecutionResult result = executionService.execute(testCase);
+
+        String expectedCredentials = Base64.getEncoder().encodeToString(
+                "custom_user:custom-test-password".getBytes(StandardCharsets.UTF_8)
+        );
+        assertEquals("Basic " + expectedCredentials, receivedAuthorization);
+        assertEquals(200, result.actualStatus());
+        assertTrue(result.passed());
+    }
+
+    @Test
+    void shouldRejectUnconfiguredConfigurableGraphIdentity() {
+        SecurityTestCase testCase = createTestCase(
+                "user-without-credentials", "/api/accounts/202", 200
+        );
+        assertThrows(IllegalStateException.class, () -> executionService.execute(testCase));
     }
 
     private SecurityTestCase createTestCase(
