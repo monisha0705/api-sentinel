@@ -202,6 +202,7 @@ try {
 
       const response = await api.post<SecurityTestCase[]>('/tests/generate', endpoints)
       setTestCases(response.data)
+      setPrioritizedTests([])
       setSuccessMessage(`${response.data.length} security test cases generated.`)
     } catch (err) {
       console.error('Test generation failed:', err)
@@ -271,6 +272,7 @@ try {
         definition,
       )
       setTestCases(response.data)
+      setPrioritizedTests([])
       setSuccessMessage(`${response.data.length} configurable security test cases generated.`)
     } catch (err) {
       setError(err instanceof SyntaxError
