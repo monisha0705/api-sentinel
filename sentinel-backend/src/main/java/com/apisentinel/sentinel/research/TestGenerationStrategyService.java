@@ -36,8 +36,7 @@ public class TestGenerationStrategyService {
                 || request.strategies() == null || request.strategies().isEmpty()) {
             throw new IllegalArgumentException("A security graph definition and at least one strategy are required");
         }
-        SecurityGraph graph = graphService.buildGraph(request.definition());
-        List<StrategyGenerationResult> results = new ArrayList<>();
+        List<String> normalizedStrategies = new ArrayList<>();
         Set<String> seenStrategies = new HashSet<>();
         for (String raw : request.strategies()) {
             if (raw == null || raw.isBlank()) {
@@ -50,6 +49,12 @@ public class TestGenerationStrategyService {
             if (!seenStrategies.add(strategy)) {
                 throw new IllegalArgumentException("Duplicate generation strategy: " + strategy);
             }
+            normalizedStrategies.add(strategy);
+        }
+
+        SecurityGraph graph = graphService.buildGraph(request.definition());
+        List<StrategyGenerationResult> results = new ArrayList<>();
+        for (String strategy : normalizedStrategies) {
             long start = System.nanoTime();
             List<SecurityTestCase> tests = switch (strategy) {
                 case "RULE_BASED" -> ruleGenerator.generate(request.definition());
