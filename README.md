@@ -578,7 +578,7 @@ The following scanner endpoints are implemented in the current backend.
 |---|---|---|
 | POST | `/api/v1/specifications/upload` | Upload and parse an OpenAPI document |
 | POST | `/api/v1/graph/build` | Build and return the benchmark security graph |
-| POST | `/api/v1/graph/build/configurable` | Build a graph from caller-supplied identities, roles, resources, ownership and endpoint policies |\n| POST | `/api/v1/projects` | Create a persistent project, target configuration and security graph snapshot |\n| GET | `/api/v1/projects` | List saved security projects |\n| GET | `/api/v1/projects/{id}` | Retrieve a saved project and graph snapshot |\n| PUT | `/api/v1/projects/{id}` | Update project metadata, target and graph snapshot |\n| DELETE | `/api/v1/projects/{id}` | Delete a saved project |
+| POST | `/api/v1/graph/build/configurable` | Build a graph from caller-supplied identities, roles, resources, ownership and endpoint policies |\n| POST | `/api/v1/graph/paths` | Explore bounded directed multi-hop paths between graph nodes |\n| POST | `/api/v1/projects` | Create a persistent project, target configuration and security graph snapshot |\n| GET | `/api/v1/projects` | List saved security projects |\n| GET | `/api/v1/projects/{id}` | Retrieve a saved project and graph snapshot |\n| PUT | `/api/v1/projects/{id}` | Update project metadata, target and graph snapshot |\n| DELETE | `/api/v1/projects/{id}` | Delete a saved project |
 | POST | `/api/v1/tests/generate` | Generate benchmark security test cases |
 | POST | `/api/v1/tests/generate/configurable` | Generate BOLA/BFLA cases from an explicit security graph model |
 | POST | `/api/v1/tests/generate/strategies` | Generate comparable RULE_BASED, GRAPH_GUIDED, and HYBRID test sets |
@@ -717,7 +717,7 @@ The project currently has a working security testing foundation.
 | Explicit configurable identity, role, resource and endpoint policy graph input | Implemented API foundation |
 | Expanded workflow and policy modelling | Partially implemented; explicit workflow states, transitions, policies and operator-defined state-oracle scenarios are supported |
 | Deterministic risk-based test prioritization | Implemented heuristic API/UI foundation; scores are triage hints, not probabilities |
-| Persistent project, target configuration and graph snapshots | Implemented backend CRUD API; credentials remain outside project storage |\n| Advanced graph path exploration and adaptive prioritization | Planned extension |
+| Persistent project, target configuration and graph snapshots | Implemented backend CRUD API; credentials remain outside project storage |\n| Bounded multi-hop graph path exploration | Implemented API with depth and result caps |\n| Adaptive graph prioritization | Planned extension |
 | Multi-strategy generation and explicit execution (RULE_BASED, GRAPH_GUIDED, HYBRID) | Implemented API/UI foundation; timings and execution history are returned, and BOLA/BFLA findings are automatically detected and persisted |
 | Research metric calculation and comparison from labelled results | Implemented API foundation; manually supplied ground truth and predictions are required |
 | Controlled research experiment orchestration | Partially implemented; on-demand strategy execution is available, while controlled state reset, randomized/repeated trials, and aggregate experiment reporting remain planned |
