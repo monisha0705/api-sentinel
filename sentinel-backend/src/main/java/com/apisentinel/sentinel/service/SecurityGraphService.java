@@ -14,6 +14,8 @@ import java.util.List;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Locale;
+import java.util.HashSet;
+import java.util.Set;
 
 import com.apisentinel.sentinel.dto.SecurityGraphDefinition;
 
@@ -123,13 +125,26 @@ public class SecurityGraphService {
 
         // API endpoint nodes and relationships
         if (endpoints != null) {
+            Set<String> endpointIds = new HashSet<>();
 
             for (EndpointSummary endpoint : endpoints) {
-
                 String method = endpoint.method().toUpperCase(Locale.ROOT);
+                if (!List.of("GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS")
+                        .contains(method)) {
+                    throw new IllegalArgumentException(
+                            "Unsupported benchmark endpoint method: " + method);
+                }
+                if (!endpoint.path().startsWith("/") || endpoint.path().startsWith("//")
+                        || endpoint.path().contains("?") || endpoint.path().contains("#")
+                        || endpoint.path().contains("\\")) {
+                    throw new IllegalArgumentException(
+                            "Benchmark endpoint path must be an absolute API path");
+                }
                 String path = endpoint.path().toLowerCase(Locale.ROOT);
-
                 String endpointId = method + ":" + endpoint.path();
+                if (!endpointIds.add(endpointId)) {
+                    throw new IllegalArgumentException("Duplicate benchmark endpoint: " + endpointId);
+                }
 
                 GraphNode endpointNode = node(
                         endpointId,
