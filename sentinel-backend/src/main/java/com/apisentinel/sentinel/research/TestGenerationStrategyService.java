@@ -61,8 +61,17 @@ public class TestGenerationStrategyService {
             List<SecurityTestCase> ruleTests,
             List<SecurityTestCase> graphTests) {
         Map<String, SecurityTestCase> unique = new LinkedHashMap<>();
-        ruleTests.forEach(test -> unique.putIfAbsent(test.testId(), test));
-        graphTests.forEach(test -> unique.putIfAbsent(test.testId(), test));
+        ruleTests.forEach(test -> unique.putIfAbsent(semanticKey(test), test));
+        graphTests.forEach(test -> unique.putIfAbsent(semanticKey(test), test));
         return List.copyOf(unique.values());
+    }
+
+    private String semanticKey(SecurityTestCase test) {
+        return String.join("|",
+                String.valueOf(test.testType()),
+                String.valueOf(test.identity()),
+                String.valueOf(test.method()),
+                String.valueOf(test.endpoint()),
+                String.valueOf(test.targetResource()));
     }
 }
