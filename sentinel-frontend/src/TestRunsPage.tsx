@@ -149,10 +149,26 @@ function TestRunsPage({ endpoints }: TestRunsPageProps) {
   const [successMessage, setSuccessMessage] = useState('')
   const [history, setHistory] = useState<ExecutionHistoryItem[]>([])
   const [workflowScenario, setWorkflowScenario] = useState(JSON.stringify({
-    scenarioId: 'WF-INVOICE-001', scenarioName: 'Customer attempts unauthorized invoice approval',
-    identity: 'user-a', stateEndpoint: '/api/invoices/101', stateJsonPointer: '/status',
-    expectedInitialState: 'PENDING', expectedFinalState: 'PENDING',
-    steps: [{ testId: 'WF-INVOICE-001-APPROVE', method: 'POST', endpoint: '/api/invoices/101/approve', requestBody: null, expectedStatus: 403, description: 'Customer attempts an administrator-only approval' }],
+    scenarioId: 'WF-PAYMENT-CREATE-001',
+    scenarioName: 'Customer creates a payment while account state remains active',
+    identity: 'alice',
+    stateEndpoint: '/api/accounts/203',
+    stateJsonPointer: '/status',
+    expectedInitialState: 'ACTIVE',
+    expectedFinalState: 'ACTIVE',
+    steps: [{
+      testId: 'WF-PAYMENT-CREATE-001-CREATE',
+      method: 'POST',
+      endpoint: '/api/payments',
+      requestBody: JSON.stringify({
+        amount: 250.00,
+        currency: 'INR',
+        beneficiaryReference: 'API-SENTINEL-WORKFLOW',
+        sourceAccountId: 203,
+      }),
+      expectedStatus: 201,
+      description: 'Alice creates a payment from her own active account',
+    }],
   }, null, 2))
   const [genericWorkflowResult, setGenericWorkflowResult] = useState<GenericWorkflowResult | null>(null)
   const [genericWorkflowFindings, setGenericWorkflowFindings] = useState<SecurityFinding[]>([])
