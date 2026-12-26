@@ -26,8 +26,14 @@ public class TestExecutionHistoryService {
         if (testCases == null || results == null) {
             throw new IllegalArgumentException("Test cases and execution results are required");
         }
+        if (testCases.stream().anyMatch(testCase -> testCase == null
+                || testCase.testId() == null || testCase.testId().isBlank())
+                || results.stream().anyMatch(result -> result == null
+                || result.testId() == null || result.testId().isBlank())) {
+            throw new IllegalArgumentException(
+                    "Every history entry requires a non-null test case and test ID");
+        }
         Map<String, SecurityTestCase> casesById = testCases.stream()
-                .filter(java.util.Objects::nonNull)
                 .collect(Collectors.toMap(
                         SecurityTestCase::testId,
                         Function.identity(),
