@@ -19,6 +19,13 @@ interface SecurityTestCase {
   requestBody?: string | null
 }
 
+interface StrategyGenerationResult {
+  strategy: string
+  generatedTestCount: number
+  generationTimeMillis: number
+  testCases: SecurityTestCase[]
+}
+
 interface TestExecutionResult {
   testId: string
   identity: string
@@ -128,6 +135,7 @@ function TestRunsPage({ endpoints }: TestRunsPageProps) {
   }, null, 2))
   const [genericWorkflowResult, setGenericWorkflowResult] = useState<GenericWorkflowResult | null>(null)
   const [genericWorkflowFindings, setGenericWorkflowFindings] = useState<SecurityFinding[]>([])
+  const [strategyResults, setStrategyResults] = useState<StrategyGenerationResult[]>([])
   const [customDefinition, setCustomDefinition] = useState(JSON.stringify({
     identities: [{ id: 'user-a', name: 'User A', description: 'Customer identity' }, { id: 'user-b', name: 'User B', description: 'Customer identity' }, { id: 'admin', name: 'Administrator', description: 'Privileged identity' }],
     roles: [{ id: 'customer', name: 'CUSTOMER', description: 'Customer role' }, { id: 'administrator', name: 'ADMIN', description: 'Administrator role' }],
@@ -176,6 +184,27 @@ try {
     } catch (err) {
       console.error('Test generation failed:', err)
       setError(getRequestErrorMessage(err, 'Unable to generate tests. Check the backend connection.'))
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const generateStrategySets = async () => {
+    try {
+      setLoading(true)
+      setError('')
+      setStrategyResults([])
+      const definition = JSON.parse(customDefinition)
+      const response = await api.post<StrategyGenerationResult[]>('/tests/generate/strategies', {
+        definition,
+        strategies: ['RULE_BASED', 'GRAPH_GUIDED', 'HYBRID'],
+      })
+      setStrategyResults(response.data)
+      setSuccessMessage('Strategy generation comparison completed. These are generated test sets, not detection metrics.')
+    } catch (err) {
+      setError(err instanceof SyntaxError
+        ? 'The security model must be valid JSON.'
+        : getRequestErrorMessage(err, 'Unable to compare test generation strategies.'))
     } finally {
       setLoading(false)
     }
@@ -324,7 +353,23 @@ try {
           </button>
         </div>
       </div>
- <section className="rounded-xl border border-white/10 bg-[#111116] p-6">\n        <h2 className="font-semibold text-white">Generate from a configurable security model</h2>\n        <p className="mt-2 text-sm text-gray-400">Define identities, roles, resources, ownership and endpoint policies. Configure matching target credentials before execution.</p>\n        <textarea value={customDefinition} onChange={(event) => setCustomDefinition(event.target.value)} rows={16} spellCheck={false} aria-label="Configurable test generation JSON" className="mt-4 w-full rounded-lg border border-white/10 bg-black/30 p-3 font-mono text-xs text-gray-200 outline-none focus:border-violet-500" />\n        <button onClick={generateConfigurableTests} disabled={loading} className="mt-3 rounded-lg border border-violet-500/40 px-4 py-2 text-sm text-violet-300 hover:bg-violet-500/10 disabled:opacity-50">Generate From Custom Model</button>\n      </section>\n\n {error && (
+ <section className="rounded-xl border border-white/10 bg-[#111116] p-6">\n        <h2 className="font-semibold text-white">Generate from a configurable security model</h2>\n        <p className="mt-2 text-sm text-gray-400">Define identities, roles, resources, ownership and endpoint policies. Configure matching target credentials before execution.</p>\n        <textarea value={customDefinition} onChange={(event) => setCustomDefinition(event.target.value)} rows={16} spellCheck={false} aria-label="Configurable test generation JSON" className="mt-4 w-full rounded-lg border border-white/10 bg-black/30 p-3 font-mono text-xs text-gray-200 outline-none focus:border-violet-500" />\n        <button onClick={generateConfigurableTests} disabled={loading} className="mt-3 rounded-lg border border-violet-500/40 px-4 py-2 text-sm text-violet-300 hover:bg-violet-500/10 disabled:opacity-50">Generate From Custom Model</button>
+        <button onClick={generateStrategySets} disabled={loading}
+          className="ml-3 mt-3 rounded-lg border border-blue-500/40 px-4 py-2 text-sm text-blue-300 hover:bg-blue-500/10 disabled:opacity-50">
+          Compare Generation Strategies
+        </button>
+        {strategyResults.length > 0 && (
+          <div className="mt-5 grid gap-3 md:grid-cols-3">
+            {strategyResults.map(result => (
+              <div key={result.strategy} className="rounded-lg border border-white/10 p-4">
+                <p className="font-semibold text-white">{result.strategy.replace('_', ' ')}</p>
+                <p className="mt-2 text-2xl font-semibold text-violet-300">{result.generatedTestCount}</p>
+                <p className="text-xs text-gray-500">generated tests</p>
+                <p className="mt-2 text-xs text-gray-400">{result.generationTimeMillis} ms</p>
+              </div>
+            ))}
+          </div>
+        )}\n      </section>\n\n {error && (
         <div role="alert" className="flex items-start gap-2 rounded-lg bg-red-950 p-3 text-red-300">
           <AlertCircle className="mt-0.5 shrink-0" size={18} />
           <span>{error}</span>
