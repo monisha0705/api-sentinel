@@ -239,7 +239,7 @@ Request body: the same `TestGenerationStrategyRequest` used by section 4.5. The 
 
 Successful response is an array containing `strategy`, `generatedTestCount`, `generationTimeMillis`, `executionTimeMillis`, `executedTestCount`, `passedTestCount`, and `executionResults`.
 
-This endpoint performs real HTTP requests. Review the generated test cases, target host allowlist, credentials, and any potentially state-changing operations before invoking it. It does not reset target state between strategies; controlled reset and repeated-trial orchestration remain future work. A single invocation is limited to 500 generated requests across all requested strategies.
+This endpoint performs real HTTP requests. Review the generated test cases, target host allowlist, credentials, and any potentially state-changing operations before invoking it. It does not reset target state between strategies; controlled reset and repeated-trial orchestration remain future work. A single invocation is limited to 100 generated requests across all requested strategies.
 
 ### 4.7 Prioritize generated test cases
 
