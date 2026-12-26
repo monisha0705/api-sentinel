@@ -9,5 +9,6 @@ public record ResearchMetrics(
         double precision,
         double recall,
         double f1Score,
-        double accuracy
+        double accuracy,
+        double falsePositiveRate
 ) {}
