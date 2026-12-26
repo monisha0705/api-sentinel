@@ -69,18 +69,22 @@ public class TestGenerationStrategyService {
     private List<SecurityTestCase> hybrid(
             List<SecurityTestCase> ruleTests,
             List<SecurityTestCase> graphTests) {
-        Map<String, SecurityTestCase> unique = new LinkedHashMap<>();
+        Map<TestCaseKey, SecurityTestCase> unique = new LinkedHashMap<>();
         ruleTests.forEach(test -> unique.putIfAbsent(semanticKey(test), test));
         graphTests.forEach(test -> unique.putIfAbsent(semanticKey(test), test));
         return List.copyOf(unique.values());
     }
 
-    private String semanticKey(SecurityTestCase test) {
-        return String.join("|",
-                String.valueOf(test.testType()),
-                String.valueOf(test.identity()),
-                String.valueOf(test.method()),
-                String.valueOf(test.endpoint()),
-                String.valueOf(test.targetResource()));
+    private TestCaseKey semanticKey(SecurityTestCase test) {
+        return new TestCaseKey(
+                test.testType(), test.identity(), test.method(),
+                test.endpoint(), test.targetResource());
     }
+
+    private record TestCaseKey(
+            String testType,
+            String identity,
+            String method,
+            String endpoint,
+            String targetResource) {}
 }
