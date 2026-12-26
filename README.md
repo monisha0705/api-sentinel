@@ -98,7 +98,8 @@ The current implementation provides the following capabilities.
 
 - Build the original Sentinel Bank benchmark graph.
 - Build configurable graphs from caller-supplied identities, roles, resources, ownerships, endpoint-resource access relationships, and endpoint role requirements.
-- Validate duplicate identifiers, missing references, endpoint methods, and endpoint paths.\n- Represent workflow states, valid state transitions, endpoint preconditions, and resulting states.
+- Validate duplicate identifiers, missing references, endpoint methods, and endpoint paths.
+- Represent workflow states, valid state transitions, endpoint preconditions, and resulting states.
 - Visualize both benchmark and configurable graphs in the frontend.
 
 The configurable graph is an explicit security model supplied by the operator. OpenAPI parsing extracts endpoint structure; it does not automatically infer ownership or authorization policy from an arbitrary specification.
@@ -114,7 +115,8 @@ The configurable graph is an explicit security model supplied by the operator. O
 
 - Execute generated test cases against the configured target host.
 - Use benchmark credentials or per-identity credentials configured outside the graph model.
-- Capture observed HTTP status, response evidence, and execution time.\n- Persist recent HTTP test execution records with run identifiers and expose the latest 200 records.
+- Capture observed HTTP status, response evidence, and execution time.
+- Persist recent HTTP test execution records with run identifiers and expose the latest 200 records.
 - Keep endpoint requests on the configured target host and apply request timeouts.
 
 ### Stateful workflow testing
@@ -406,11 +408,14 @@ The following values are placeholders.
 | `API_SENTINEL_DB_PASSWORD` | Password for the `sentinel_app` database user |
 | `API_SENTINEL_ALICE_PASSWORD` | Benchmark Alice identity password |
 | `API_SENTINEL_BOB_PASSWORD` | Benchmark Bob identity password |
-| `API_SENTINEL_ADMIN_PASSWORD` | Benchmark Admin identity password |\n| `SENTINEL_TARGET_ALLOWED_HOSTS` | Comma-separated exact target host allowlist (defaults to `127.0.0.1,localhost`) |
+| `API_SENTINEL_ADMIN_PASSWORD` | Benchmark Admin identity password |
+| `SENTINEL_TARGET_ALLOWED_HOSTS` | Comma-separated exact target host allowlist (defaults to `127.0.0.1,localhost`) |
 
 Default backend port: `8080`.
 
-Default target base URL: `http://127.0.0.1:8081`.\n\nThe scanner permits only exact hosts listed in `sentinel.target.allowed-hosts` (environment variable `SENTINEL_TARGET_ALLOWED_HOSTS`). The default allowlist is `127.0.0.1,localhost`. Add a remote hostname only when you have explicit authorization to test that host; the configured endpoint path is also constrained to the configured target host.
+Default target base URL: `http://127.0.0.1:8081`.
+
+The scanner permits only exact hosts listed in `sentinel.target.allowed-hosts` (environment variable `SENTINEL_TARGET_ALLOWED_HOSTS`). The default allowlist is `127.0.0.1,localhost`. Add a remote hostname only when you have explicit authorization to test that host; the configured endpoint path is also constrained to the configured target host.
 
 Both Spring Boot services bind to `127.0.0.1` by default for local development. The scanner limits OpenAPI uploads to 5 MB and applies HTTP connection/request timeouts. Do not expose either service publicly without adding suitable authentication, authorization, and deployment controls.
 
@@ -568,12 +573,16 @@ The following scanner endpoints are implemented in the current backend.
 | POST | `/api/v1/graph/build/configurable` | Build a graph from caller-supplied identities, roles, resources, ownership and endpoint policies |
 | POST | `/api/v1/tests/generate` | Generate benchmark security test cases |
 | POST | `/api/v1/tests/generate/configurable` | Generate BOLA/BFLA cases from an explicit security graph model |
-| POST | `/api/v1/tests/execute` | Execute supplied test cases and persist execution history |\n| GET | `/api/v1/tests/history` | Retrieve the latest 200 persisted HTTP test executions |
-| POST | `/api/v1/tests/execute/stateful` | Execute the stateful payment approval benchmark scenario |\n| POST | `/api/v1/tests/execute/workflow` | Execute an operator-defined sequence and verify a resource state invariant |
+| POST | `/api/v1/tests/execute` | Execute supplied test cases and persist execution history |
+| GET | `/api/v1/tests/history` | Retrieve the latest 200 persisted HTTP test executions |
+| POST | `/api/v1/tests/execute/stateful` | Execute the stateful payment approval benchmark scenario |
+| POST | `/api/v1/tests/execute/workflow` | Execute an operator-defined sequence and verify a resource state invariant |
 | POST | `/api/v1/findings/detect` | Detect and persist findings from execution results |
-| POST | `/api/v1/findings/detect/stateful` | Detect and persist a stateful payment business logic finding |\n| POST | `/api/v1/findings/detect/workflow` | Detect and persist a configurable workflow invariant violation |
+| POST | `/api/v1/findings/detect/stateful` | Detect and persist a stateful payment business logic finding |
+| POST | `/api/v1/findings/detect/workflow` | Detect and persist a configurable workflow invariant violation |
 | GET | `/api/v1/findings` | Retrieve persisted findings |
-| POST | `/api/v1/research/metrics` | Calculate metrics for one completed labelled result set |\n| POST | `/api/v1/research/metrics/compare` | Compare multiple completed strategy prediction sets against shared ground truth |
+| POST | `/api/v1/research/metrics` | Calculate metrics for one completed labelled result set |
+| POST | `/api/v1/research/metrics/compare` | Compare multiple completed strategy prediction sets against shared ground truth |
 
 For request and response structures, see [API_CONTRACTS.md](API_CONTRACTS.md).
 
