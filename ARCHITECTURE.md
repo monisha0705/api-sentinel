@@ -68,16 +68,17 @@ It is responsible for processing API specifications, constructing security model
 - Response and observable state validation.
 - Security finding detection.
 - Finding persistence and retrieval.
-- Deterministic research metric calculation (confusion matrix, precision, recall, F1 and accuracy) from independently labelled results.
+- Deterministic research metric calculation (confusion matrix, precision, recall, F1, accuracy, and false positive rate) from independently labelled results.
+- Comparable RULE_BASED, GRAPH_GUIDED, and HYBRID test generation.
+- Explicit on-demand execution of strategy sets, with per-strategy generation/execution timings and separate persisted history runs.
+- Deterministic heuristic prioritization of generated test cases with rank, score, and rationale.
 
 **Planned extensions:**
 
-- Complete project and target management.
-- Persistent identity, role, ownership and authorization policy management (the current configurable graph is request-supplied and not yet persisted).
-- General-purpose workflow modelling.
-- Advanced graph-guided test exploration and prioritization.
-- Automated execution of comparable RULE_BASED, GRAPH_GUIDED and HYBRID experiments.
-- Persisted ground-truth benchmark management and research reporting/export.
+- Persistent project, target, identity, role, ownership and authorization policy management.
+- Advanced graph path exploration and adaptive prioritization beyond the current deterministic triage heuristic.
+- Controlled repeated experiments with target-state reset, randomized strategy order, and aggregate statistical reporting.
+- Persisted ground-truth benchmark management and automated research reporting/export.
 
 ### 3.2 Sentinel Bank — Benchmark Application
 
@@ -111,17 +112,18 @@ It provides an interface for interacting with the scanner.
 - Overview dashboard.
 - OpenAPI specification upload and endpoint listing.
 - Security graph visualization.
-- Security test generation and execution.
-- Test execution result display.
+- Security test generation, multi-strategy comparison, test prioritization, and explicit test execution.
+- Test execution result and recent history display.
 - Persisted finding retrieval and display.
+- Research metric calculation and strategy comparison using externally reviewed labels.
 
 **Planned extensions:**
 
-- Project and target configuration beyond the current benchmark defaults.
-- Configurable identity, role, ownership, and policy management.
-- Persistent scan history and monitoring.
-- Detailed request and response evidence views.
-- Research metrics and report visualization.
+- Persistent project and target configuration.
+- Form-based identity, role, ownership, and policy management beyond JSON model input.
+- Persistent scan history pagination, filtering, and monitoring.
+- Richer evidence filtering and export.
+- Controlled experiment orchestration and automated report export.
 
 The frontend is a presentation and configuration layer. Security analysis and vulnerability validation are performed by the backend.
 
@@ -257,17 +259,17 @@ Responsibilities:
 - Support graph traversal.
 - Provide structured relationships for test generation.
 
-The current graph builder is benchmark-specific. It uses fixed Alice, Bob, and Admin identities, fixed synthetic account ownership, and endpoint-path heuristics for the account and payment routes. It does not yet infer arbitrary authorization policies from an uploaded OpenAPI specification.
+The benchmark graph builder includes the synthetic Alice, Bob, and Admin identities and benchmark resources. A separate configurable graph builder accepts caller-supplied identities, roles, resources, ownership relationships, endpoint-resource access, endpoint role requirements, workflow states, valid transitions, and endpoint workflow-state policies. The graph uses a directed multigraph so different typed relationships between the same pair of nodes are retained.
 
-The implemented graph construction functionality forms the foundation for more advanced graph-guided exploration.
+OpenAPI parsing extracts endpoint structure; it does not infer ownership or authorization policy from an arbitrary specification. The current model is request-supplied and is not persisted as a reusable graph snapshot.
 
-Advanced graph traversal strategies, prioritization algorithms, and reproducible graph snapshots remain research extensions until implemented and experimentally verified.
+The frontend visualizes both benchmark and configurable graphs. A deterministic risk-based test prioritization API is implemented; advanced multi-hop path exploration and adaptive graph prioritization remain future extensions.
 
 ### 6.3 Security Test Generation
 
 **Purpose:** Generate structured security test cases.
 
-The implemented test generation functionality supports security scenarios involving authorization weaknesses, including BOLA and BFLA.
+The implemented generators support BOLA and BFLA scenarios from benchmark or caller-supplied security models. Current BOLA generation is read-oriented and targets GET endpoints; mutation-oriented BOLA cases for PUT, PATCH, and DELETE are not generated yet.
 
 A generated test case may contain:
 
@@ -283,23 +285,15 @@ A generated test case may contain:
 
 The generator creates test definitions. HTTP execution is handled separately.
 
-**Planned research extension:**
+Three generation strategies are implemented and exposed through POST /api/v1/tests/generate/strategies:
 
-Support three independently measurable test generation strategies:
+**RULE_BASED** enumerates identity/resource/endpoint and identity/role/endpoint combinations from the supplied model without graph traversal.
 
-**RULE_BASED**
+**GRAPH_GUIDED** uses typed graph adjacency relationships to generate BOLA and BFLA cases.
 
-Generates tests from predefined security rules and configured relationships.
+**HYBRID** combines both outputs and deduplicates semantically equivalent cases.
 
-**GRAPH_GUIDED**
-
-Uses graph relationships and bounded graph exploration to identify relevant identity, resource, and endpoint combinations.
-
-**HYBRID**
-
-Combines rule-based generation with graph-guided exploration.
-
-These strategies must be implemented and evaluated separately before comparative research claims are made.
+Generation counts and single-run generation durations are returned. The duration is a diagnostic measurement, not a statistically reliable benchmark result. The strategy execution endpoint can execute generated sets on demand; it does not reset target state or conduct controlled repeated trials.
 
 ### 6.4 HTTP Execution Engine
 
@@ -323,9 +317,9 @@ The execution engine is responsible for communication with the target applicatio
 
 Single-request testing may not reveal business logic vulnerabilities because the security impact can depend on the state created by an earlier request.
 
-API Sentinel therefore includes stateful testing for payment operations.
+API Sentinel includes both the dedicated Sentinel Bank payment benchmark and an operator-defined generic workflow runner with observable state oracles.
 
-The implemented benchmark workflow includes:
+The payment benchmark workflow includes:
 
 1. Creating a payment.
 2. Attempting payment approval.
@@ -379,9 +373,11 @@ Further extensions should include richer evidence records, confidence classifica
 
 ### 6.8 Research Evaluation Engine
 
-The research evaluation component is intended to compare test generation strategies under controlled conditions.
+The research evaluation component currently calculates confusion-matrix counts, precision, recall, F1 score, accuracy, and false positive rate from manually reviewed Boolean labels. It can compare prediction arrays from multiple completed strategies against the same ground-truth array. It does not create ground truth or run a controlled experiment automatically.
 
-Planned evaluation dimensions include:
+The strategy generation/execution APIs provide counts and per-strategy generation and execution timings. Controlled state reset, randomized/repeated trials, statistical aggregation, and automated reporting remain future work.
+
+Evaluation dimensions include:
 
 - Vulnerability detection rate.
 - Precision.
@@ -535,15 +531,15 @@ The following requirements guide implementation and future development:
 3. Bind the scanner and benchmark services to loopback interfaces by default; expose them only behind appropriate authentication and network controls.
 4. Do not resolve remote references from uploaded OpenAPI documents.
 5. Limit uploaded specification size.
-6. Validate the configured target URL and keep test requests on that configured host.
-7. Enforce connection and request timeouts.
-8. Require explicit configuration before executing state-changing tests against external targets.
-9. Avoid uncontrolled concurrent requests.
-10. Protect stored authentication credentials.
-11. Never log plaintext passwords or authentication tokens.
-12. Redact sensitive information from execution evidence.
-13. Record relevant scan configuration and execution history.
-14. Support safe handling of failed or interrupted executions.
+6. Validate the configured target URL, require an exact host allowlist, and keep test requests on the configured target origin.
+7. Permit plain HTTP only for loopback development targets; require HTTPS for remote targets because Basic Authentication credentials are sent with requests.
+8. Enforce connection and request timeouts.
+9. Review generated requests and explicitly invoke execution before sending state-changing operations to a target.
+10. Avoid uncontrolled concurrent requests and bound strategy execution to 100 generated requests per invocation.
+11. Keep credentials in environment configuration; do not commit them.
+12. Never log plaintext passwords or authentication tokens.
+13. Treat captured response evidence as potentially sensitive.
+14. Record execution history and finding evidence.
 15. Distinguish confirmed findings from suspected or inconclusive results.
 
 Stateful testing must be performed with controlled test data and predictable cleanup procedures.
