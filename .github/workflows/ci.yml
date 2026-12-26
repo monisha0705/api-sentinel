@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   verify:
-n    runs-on: ubuntu-latest
+    runs-on: ubuntu-latest
 
     services:
       postgres:
