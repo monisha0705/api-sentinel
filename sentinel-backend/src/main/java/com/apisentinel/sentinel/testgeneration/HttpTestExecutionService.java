@@ -3,6 +3,8 @@ package com.apisentinel.sentinel.testgeneration;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.net.URI;
@@ -26,6 +28,7 @@ public class HttpTestExecutionService {
 
     private final HttpClient httpClient;
     private final ObjectMapper objectMapper;
+    private Environment environment;
 
     @Value("${sentinel.target.base-url:http://127.0.0.1:8081}")
     private String targetBaseUrl;
@@ -138,8 +141,17 @@ public class HttpTestExecutionService {
         }
     }
 
+    @Autowired
+    public void setEnvironment(Environment environment) {
+        this.environment = environment;
+    }
+
     private String getPassword(String identity) {
-        return switch (identity.toLowerCase()) {
+        String configured = configuredIdentityProperty(identity, "password");
+        if (configured != null) {
+            return configured;
+        }
+        return switch (identity.toLowerCase(Locale.ROOT)) {
             case "alice" -> alicePassword;
             case "bob" -> bobPassword;
             case "admin" -> adminPassword;
@@ -150,7 +162,14 @@ public class HttpTestExecutionService {
     }
 
     private String getTargetUsername(String identity) {
-        return switch (identity.toLowerCase()) {
+        String configured = configuredIdentityProperty(identity, "username");
+        if (configured != null && !configured.isBlank()) {
+            return configured;
+        }
+        if (!Set.of("alice", "bob", "admin").contains(identity.toLowerCase(Locale.ROOT))) {
+            return identity;
+        }
+        return switch (identity.toLowerCase(Locale.ROOT)) {
             case "alice" -> "sentinel_alice";
             case "bob" -> "sentinel_bob";
             case "admin" -> "sentinel_admin";
@@ -158,6 +177,16 @@ public class HttpTestExecutionService {
                     "Unsupported benchmark identity: " + identity
             );
         };
+    }
+
+    private String configuredIdentityProperty(String identity, String field) {
+        if (environment == null || identity == null
+                || !identity.matches("[A-Za-z0-9_.-]{1,100}")) {
+            return null;
+        }
+        return environment.getProperty(
+                "sentinel.credentials.identities." + identity + "." + field
+        );
     }
 
     private UUID createPaymentAndResolveId(
