@@ -313,6 +313,27 @@ Successful response includes true positives, false positives, true negatives, fa
 
 This endpoint calculates metrics only. Ground-truth labels must be established independently through manually reviewed benchmark scenarios; the endpoint does not generate or validate ground truth.
 
+
+### 4.12 Compare completed research strategies
+
+**POST** `/api/v1/research/metrics/compare`
+
+Content type: `application/json`
+
+Request body supplies one independently reviewed ground-truth list and one prediction list per completed strategy. All prediction lists must align positionally with the same ground-truth scenarios.
+
+```json
+{
+  "groundTruth": [true, true, false, false],
+  "predictionsByStrategy": {
+    "RULE_BASED": [true, false, false, false],
+    "GRAPH_GUIDED": [true, true, false, false]
+  }
+}
+```
+
+Successful response is a JSON object keyed by strategy name; each value contains the confusion-matrix counts, precision, recall, F1 score and accuracy. This endpoint evaluates supplied predictions only. It does not execute strategies, create ground truth, or establish that one strategy is superior.
+
 ## 5. Sentinel Bank benchmark API
 
 Sentinel Bank is the target application that the scanner exercises. Its routes are not scanner-management endpoints. The stateful workflow currently uses these target operations:
