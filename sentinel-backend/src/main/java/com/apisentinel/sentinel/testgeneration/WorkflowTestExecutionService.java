@@ -131,7 +131,9 @@ public class WorkflowTestExecutionService {
                 && !endpoint.startsWith("//")
                 && !endpoint.contains("?")
                 && !endpoint.contains("#")
-                && !endpoint.contains("\\");
+                && !endpoint.contains("\\")
+                && !endpoint.contains("{")
+                && !endpoint.contains("}");
     }
 
     private boolean blank(String value) {
