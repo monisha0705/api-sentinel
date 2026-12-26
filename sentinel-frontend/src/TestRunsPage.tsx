@@ -22,7 +22,7 @@ interface SecurityTestCase {
 interface StrategyGenerationResult {
   strategy: string
   generatedTestCount: number
-  generationTimeMs: number
+  generationTimeMillis: number
   testCases: SecurityTestCase[]
 }
 
@@ -365,7 +365,7 @@ try {
                 <p className="font-semibold text-white">{result.strategy.replace('_', ' ')}</p>
                 <p className="mt-2 text-2xl font-semibold text-violet-300">{result.generatedTestCount}</p>
                 <p className="text-xs text-gray-500">generated tests</p>
-                <p className="mt-2 text-xs text-gray-400">{result.generationTimeMs} ms</p>
+                <p className="mt-2 text-xs text-gray-400">{result.generationTimeMillis} ms</p>
               </div>
             ))}
           </div>
