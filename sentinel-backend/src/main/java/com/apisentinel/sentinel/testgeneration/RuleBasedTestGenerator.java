@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.Locale;
 import java.util.stream.Collectors;
 
 /**
@@ -43,7 +44,7 @@ public class RuleBasedTestGenerator {
 
                 for (var endpoint : endpoints) {
                     if (endpoint == null || !"GET".equalsIgnoreCase(endpoint.method())) continue;
-                    String endpointId = endpoint.method().toUpperCase() + ":" + endpoint.path();
+                    String endpointId = endpoint.method().toUpperCase(Locale.ROOT) + ":" + endpoint.path();
                     boolean accesses = safe(model.endpointAccesses()).stream()
                             .anyMatch(edge -> edge != null
                                     && endpointId.equals(edge.endpointId())
