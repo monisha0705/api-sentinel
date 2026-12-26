@@ -63,6 +63,9 @@ function SecurityGraphPage({ endpoints }: SecurityGraphPageProps) {
     endpointAccesses: [{ endpointId: 'GET:/api/invoices/{id}', resourceId: 'invoice-101' }, { endpointId: 'GET:/api/invoices/{id}', resourceId: 'invoice-202' }, { endpointId: 'POST:/api/invoices/{id}/approve', resourceId: 'invoice-101' }],
     endpointRoleRequirements: [{ endpointId: 'POST:/api/invoices/{id}/approve', roleId: 'administrator' }],
     endpoints: [{ path: '/api/invoices/{id}', method: 'GET', operationId: 'getInvoice', summary: 'Get invoice', tags: ['invoices'], parameterCount: 1, requestBodyRequired: false }, { path: '/api/invoices/{id}/approve', method: 'POST', operationId: 'approveInvoice', summary: 'Approve invoice', tags: ['invoices'], parameterCount: 1, requestBodyRequired: false }],
+    workflowStates: [{ id: 'pending', name: 'PENDING', description: 'Awaiting approval' }, { id: 'approved', name: 'APPROVED', description: 'Approved invoice' }],
+    workflowTransitions: [{ fromStateId: 'pending', toStateId: 'approved' }],
+    endpointWorkflowPolicies: [{ endpointId: 'POST:/api/invoices/{id}/approve', requiredStateId: 'pending', resultingStateId: 'approved' }],
   }, null, 2))
 
   // Build graph using the Spring Boot backend
