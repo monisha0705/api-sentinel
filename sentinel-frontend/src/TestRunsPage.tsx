@@ -509,6 +509,29 @@ try {
                 <p className="mt-2 text-xs text-gray-500">
                   Generated {result.generatedTestCount} · Executed {result.executedTestCount} · Generation {result.generationTimeMillis} ms · Execution {result.executionTimeMillis} ms · Findings {result.findings.length}
                 </p>
+                <details className="mt-3">
+                  <summary className="cursor-pointer text-xs text-violet-300">
+                    View {result.executionResults.length} request results
+                  </summary>
+                  <div className="mt-2 space-y-2">
+                    {result.executionResults.map(execution => (
+                      <div key={execution.testId} className="rounded-md bg-black/20 p-2 text-xs">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-medium text-gray-200">{execution.testId}</span>
+                          <span className={execution.passed ? 'text-emerald-400' : 'text-amber-300'}>
+                            {execution.passed ? 'Passed' : 'Not passed'}
+                          </span>
+                        </div>
+                        <p className="mt-1 break-all text-gray-400">
+                          {execution.identity} · {execution.endpoint}
+                        </p>
+                        <p className="mt-1 text-gray-500">
+                          Expected {execution.expectedStatus} · Actual {execution.actualStatus === 0 ? 'No HTTP response' : execution.actualStatus}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </details>
                 {result.findings.map(finding => (
                   <p key={finding.findingId} className="mt-2 text-xs text-red-300">
                     {finding.vulnerabilityType}: {finding.description}
