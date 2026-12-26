@@ -55,11 +55,17 @@ public class WorkflowTestController {
                 result.endpoint(),
                 scenario.scenarioId(),
                 stateRead
-                        ? "Workflow state verification: " + scenario.scenarioName()
+                        ? "Workflow "
+                                + (result.testId().endsWith("-INITIAL") ? "initial" : "final")
+                                + " state verification: " + scenario.scenarioName()
                         : action.description(),
                 result.expectedStatus(),
                 stateRead ? null : action.requestBody(),
                 "Workflow scenario: " + scenario.scenarioId(),
-                stateRead ? scenario.expectedFinalState() : null);
+                stateRead
+                        ? (result.testId().endsWith("-INITIAL")
+                                ? scenario.expectedInitialState()
+                                : scenario.expectedFinalState())
+                        : null);
     }
 }
