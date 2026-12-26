@@ -660,7 +660,8 @@ The project distinguishes between implemented functionality and planned research
 | Benchmark and configurable security graph construction | Implemented |
 | Graph-guided BOLA/BFLA test generation from explicit relationships | Implemented |
 | HTTP request execution | Implemented |
-| Stateful payment test execution | Implemented |\n| Configurable sequential workflow execution and pre/post state invariant checking | Implemented |
+| Stateful payment test execution | Implemented |
+| Configurable sequential workflow execution and pre/post state invariant checking | Implemented |
 | Response and state validation | Implemented |
 | Finding detection | Implemented |
 | Finding persistence | Implemented |
@@ -671,7 +672,8 @@ The project distinguishes between implemented functionality and planned research
 | Multi-hop graph traversal, workflow path exploration and test prioritization | Planned extension |
 | RULE_BASED / GRAPH_GUIDED / HYBRID comparison | Planned research extension |
 | Complete project and target management | Planned extension |
-| Explicit configurable identity, role, ownership, endpoint policy and workflow state modelling | Implemented; automatic policy inference is not implemented |\n| Generic stateful workflow execution and invariant checking | Planned extension |
+| Explicit configurable identity, role, ownership, endpoint policy and workflow state modelling | Implemented; automatic policy inference is not implemented |
+| Generic stateful workflow execution and invariant checking | Planned extension |
 | Research metrics calculation from externally supplied labelled results | Implemented; experiment orchestration and strategy comparison remain planned |
 | Automated research reporting | Planned extension |
 
